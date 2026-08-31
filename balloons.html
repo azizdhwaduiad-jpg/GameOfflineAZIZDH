@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>فرقع البالونات - Offline Games</title>
+
+    <style>
+      * {
+        box-sizing: border-box;
+        user-select: none;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+
+        background: #0f172a;
+        color: white;
+
+        font-family: Arial, sans-serif;
+
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
+
+      .container {
+        width: 100%;
+        max-width: 850px;
+        padding: 20px;
+        text-align: center;
+      }
+
+      h1 {
+        margin: 0 0 8px;
+        font-size: 38px;
+      }
+
+      .description {
+        color: #cbd5e1;
+        font-size: 14px;
+        margin-bottom: 18px;
+      }
+
+      .info {
+        display: flex;
+        justify-content: center;
+        gap: 10px;
+        margin-bottom: 15px;
+        flex-wrap: wrap;
+      }
+
+      .info-box {
+        min-width: 110px;
+        padding: 8px 15px;
+        background: #1e293b;
+        border-radius: 9px;
+        font-size: 14px;
+      }
+
+      .info-box span {
+        display: block;
+        margin-top: 4px;
+        color: #38bdf8;
+        font-size: 21px;
+        font-weight: bold;
+      }
+
+      /* منطقة اللعب */
+
+      .game {
+        position: relative;
+
+        width: min(600px, 100%);
+        height: 400px;
+
+        margin: auto;
+
+        overflow: hidden;
+
+        background: #020617;
+
+        border: 3px solid #334155;
+        border-radius: 16px;
+
+        cursor: crosshair;
+
+        box-shadow: 0 15px 40px rgba(0, 0, 0, 0.35);
+      }
+
+      /* البالون */
+
+      .balloon {
+        position: absolute;
+
+        width: 58px;
+        height: 70px;
+
+        border-radius: 50% 50% 45% 45%;
+
+        cursor: pointer;
+
+        transform: translate(-50%, -50%);
+
+        animation: float 1.4s ease-in-out infinite;
+
+        box-shadow: inset -8px -10px 15px rgba(0, 0, 0, 0.15),
+          inset 8px 8px 12px rgba(255, 255, 255, 0.25),
+          0 5px 12px rgba(0, 0, 0, 0.3);
+      }
+
+      .balloon::before {
+        content: "";
+
+        position: absolute;
+
+        width: 13px;
+        height: 13px;
+
+        background: inherit;
+
+        left: 50%;
+        bottom: -5px;
+
+        transform: translateX(-50%) rotate(45deg);
+
+        border-radius: 2px;
+      }
+
+      .balloon::after {
+        content: "";
+
+        position: absolute;
+
+        width: 2px;
+        height: 35px;
+
+        background: #cbd5e1;
+
+        left: 50%;
+        bottom: -37px;
+
+        transform: translateX(-50%);
+      }
+
+      @keyframes float {
+        0% {
+          margin-top: 0;
+        }
+
+        50% {
+          margin-top: -8px;
+        }
+
+        100% {
+          margin-top: 0;
+        }
+      }
+
+      /* ألوان البالونات */
+
+      .red {
+        background: #ef4444;
+      }
+
+      .blue {
+        background: #3b82f6;
+      }
+
+      .green {
+        background: #22c55e;
+      }
+
+      .yellow {
+        background: #eab308;
+      }
+
+      .purple {
+        background: #a855f7;
+      }
+
+      .pink {
+        background: #ec4899;
+      }
+
+      .orange {
+        background: #f97316;
+      }
+
+      /* تأثير الفرقعة */
+
+      .pop {
+        animation: pop 0.18s ease forwards !important;
+      }
+
+      @keyframes pop {
+        0% {
+          transform: translate(-50%, -50%) scale(1);
+          opacity: 1;
+        }
+
+        100% {
+          transform: translate(-50%, -50%) scale(1.7);
+          opacity: 0;
+        }
+      }
+
+      /* النصوص */
+
+      #status {
+        min-height: 25px;
+
+        margin-top: 12px;
+
+        color: #cbd5e1;
+
+        font-size: 14px;
+
+        font-weight: bold;
+      }
+
+      .buttons {
+        display: flex;
+
+        justify-content: center;
+
+        gap: 10px;
+
+        margin-top: 15px;
+
+        flex-wrap: wrap;
+      }
+
+      button,
+      .back {
+        border: none;
+
+        padding: 11px 20px;
+
+        border-radius: 9px;
+
+        color: white;
+
+        font-size: 15px;
+
+        cursor: pointer;
+
+        text-decoration: none;
+      }
+
+      #start {
+        background: #2563eb;
+      }
+
+      #restart {
+        background: #dc2626;
+      }
+
+      .back {
+        background: #475569;
+      }
+
+      button:hover,
+      .back:hover {
+        opacity: 0.85;
+      }
+
+      /* شاشة النهاية */
+
+      #message {
+        display: none;
+
+        margin: 15px auto 0;
+
+        padding: 14px;
+
+        max-width: 500px;
+
+        background: #1e293b;
+
+        border: 2px solid #22c55e;
+
+        border-radius: 12px;
+      }
+
+      #message h2 {
+        margin: 0 0 7px;
+
+        color: #4ade80;
+      }
+
+      #message p {
+        margin: 5px;
+
+        color: #cbd5e1;
+      }
+
+      /* الهاتف */
+
+      @media (max-width: 600px) {
+        .container {
+          padding: 10px;
+        }
+
+        h1 {
+          font-size: 30px;
+        }
+
+        .game {
+          height: 430px;
+        }
+
+        .balloon {
+          width: 50px;
+          height: 62px;
+        }
+
+        .info-box {
+          min-width: 85px;
+
+          font-size: 12px;
+        }
+
+        .info-box span {
+          font-size: 18px;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="container">
+      <h1>🎈 فرقع البالونات</h1>
+
+      <div class="description">
+        فرقع أكبر عدد ممكن من البالونات قبل انتهاء الوقت!
+      </div>
+
+      <div class="info">
+        <div class="info-box">
+          النقاط
+          <span id="score">0</span>
+        </div>
+
+        <div class="info-box">
+          الوقت
+          <span id="time">30</span>
+        </div>
+
+        <div class="info-box">
+          المستوى
+          <span id="level">1</span>
+        </div>
+
+        <div class="info-box">
+          الأفضل
+          <span id="best">0</span>
+        </div>
+      </div>
+
+      <!-- منطقة اللعبة -->
+
+      <div id="game" class="game"></div>
+
+      <div id="status">اضغط "ابدأ اللعبة" للبدء 🎮</div>
+
+      <div class="buttons">
+        <button id="start">▶️ ابدأ اللعبة</button>
+
+        <button id="restart">🔄 إعادة اللعب</button>
+
+        <a href="index.html" class="back"> ← العودة إلى الألعاب </a>
+      </div>
+
+      <div id="message">
+        <h2 id="messageTitle">🎉 انتهت اللعبة</h2>
+
+        <p id="messageText"></p>
+      </div>
+    </div>
+
+    <script>
+      /* =========================================
+   عناصر الصفحة
+========================================= */
+
+      const game = document.getElementById("game");
+
+      const startButton = document.getElementById("start");
+
+      const restartButton = document.getElementById("restart");
+
+      const scoreElement = document.getElementById("score");
+
+      const timeElement = document.getElementById("time");
+
+      const levelElement = document.getElementById("level");
+
+      const bestElement = document.getElementById("best");
+
+      const statusElement = document.getElementById("status");
+
+      const message = document.getElementById("message");
+
+      const messageTitle = document.getElementById("messageTitle");
+
+      const messageText = document.getElementById("messageText");
+
+      /* =========================================
+   متغيرات اللعبة
+========================================= */
+
+      let score = 0;
+
+      let time = 30;
+
+      let level = 1;
+
+      let gameRunning = false;
+
+      let balloonTimer = null;
+
+      let countdownTimer = null;
+
+      /* =========================================
+   أفضل نتيجة
+========================================= */
+
+      let best = Number(localStorage.getItem("balloonsBest")) || 0;
+
+      bestElement.textContent = best;
+
+      /* =========================================
+   ألوان البالونات
+========================================= */
+
+      const balloonColors = [
+        "red",
+        "blue",
+        "green",
+        "yellow",
+        "purple",
+        "pink",
+        "orange",
+      ];
+
+      /* =========================================
+   إنشاء بالون
+========================================= */
+
+      function createBalloon() {
+        if (!gameRunning) {
+          return;
+        }
+
+        const balloon = document.createElement("div");
+
+        balloon.classList.add("balloon");
+
+        /*
+       اختيار لون عشوائي
+    */
+
+        const color =
+          balloonColors[Math.floor(Math.random() * balloonColors.length)];
+
+        balloon.classList.add(color);
+
+        /*
+       حساب مكان عشوائي
+    */
+
+        const gameWidth = game.clientWidth;
+
+        const gameHeight = game.clientHeight;
+
+        const balloonWidth = 70;
+
+        const balloonHeight = 100;
+
+        const x = Math.random() * (gameWidth - balloonWidth) + balloonWidth / 2;
+
+        const y =
+          Math.random() * (gameHeight - balloonHeight) + balloonHeight / 2;
+
+        balloon.style.left = x + "px";
+
+        balloon.style.top = y + "px";
+
+        /*
+       إضافة البالون للعبة
+    */
+
+        game.appendChild(balloon);
+
+        /*
+       عند الضغط على البالون
+    */
+
+        balloon.addEventListener("click", function (event) {
+          event.stopPropagation();
+
+          popBalloon(balloon);
+        });
+
+        /*
+       إذا لم يتم فرقع البالون
+       يختفي تلقائيًا
+    */
+
+        setTimeout(function () {
+          if (balloon.parentElement) {
+            balloon.remove();
+          }
+        }, getBalloonLifetime());
+      }
+
+      /* =========================================
+   مدة ظهور البالون
+========================================= */
+
+      function getBalloonLifetime() {
+        /*
+       كلما ارتفع المستوى
+       يقل وقت ظهور البالون
+    */
+
+        return Math.max(650, 1500 - (level - 1) * 100);
+      }
+
+      /* =========================================
+   فرقعة البالون
+========================================= */
+
+      function popBalloon(balloon) {
+        if (!gameRunning) {
+          return;
+        }
+
+        /*
+       منع الفرقعة مرتين
+    */
+
+        if (balloon.classList.contains("pop")) {
+          return;
+        }
+
+        /*
+       زيادة النقاط
+    */
+
+        score++;
+
+        scoreElement.textContent = score;
+
+        /*
+       حساب المستوى
+    */
+
+        level = Math.floor(score / 10) + 1;
+
+        levelElement.textContent = level;
+
+        /*
+       أفضل نتيجة
+    */
+
+        if (score > best) {
+          best = score;
+
+          bestElement.textContent = best;
+
+          localStorage.setItem("balloonsBest", best);
+        }
+
+        /*
+       تأثير الفرقعة
+    */
+
+        balloon.classList.add("pop");
+
+        /*
+       إنشاء نقطة صغيرة
+    */
+
+        setTimeout(function () {
+          balloon.remove();
+        }, 180);
+
+        /*
+       رسالة حسب المستوى
+    */
+
+        if (level >= 4) {
+          statusElement.textContent = "🔥 سرعة عالية! استمر!";
+        } else if (level >= 2) {
+          statusElement.textContent = "⚡ المستوى " + level + "!";
+        } else {
+          statusElement.textContent = "🎈 ممتاز! فرقعة ناجحة!";
+        }
+      }
+
+      /* =========================================
+   إنشاء البالونات باستمرار
+========================================= */
+
+      function startBalloonSpawner() {
+        clearInterval(balloonTimer);
+
+        balloonTimer = setInterval(function () {
+          if (gameRunning) {
+            createBalloon();
+          }
+        }, 850);
+      }
+
+      /* =========================================
+   العد التنازلي
+========================================= */
+
+      function startCountdown() {
+        clearInterval(countdownTimer);
+
+        countdownTimer = setInterval(function () {
+          if (!gameRunning) {
+            return;
+          }
+
+          time--;
+
+          timeElement.textContent = time;
+
+          /*
+                   انتهاء الوقت
+                */
+
+          if (time <= 0) {
+            endGame();
+          }
+        }, 1000);
+      }
+
+      /* =========================================
+   بدء اللعبة
+========================================= */
+
+      function startGame() {
+        /*
+       إيقاف المؤقتات القديمة
+    */
+
+        clearInterval(countdownTimer);
+
+        clearInterval(balloonTimer);
+
+        /*
+       إعادة القيم
+    */
+
+        score = 0;
+
+        time = 30;
+
+        level = 1;
+
+        gameRunning = true;
+
+        scoreElement.textContent = "0";
+
+        timeElement.textContent = "30";
+
+        levelElement.textContent = "1";
+
+        /*
+       إخفاء رسالة النهاية
+    */
+
+        message.style.display = "none";
+
+        /*
+       حذف البالونات القديمة
+    */
+
+        game.innerHTML = "";
+
+        statusElement.textContent = "🎈 فرقع البالونات بسرعة!";
+
+        /*
+       إنشاء أول بالونين
+    */
+
+        createBalloon();
+
+        createBalloon();
+
+        /*
+       تشغيل النظام
+    */
+
+        startBalloonSpawner();
+
+        startCountdown();
+      }
+
+      /* =========================================
+   إنهاء اللعبة
+========================================= */
+
+      function endGame() {
+        gameRunning = false;
+
+        clearInterval(countdownTimer);
+
+        clearInterval(balloonTimer);
+
+        /*
+       حذف البالونات
+    */
+
+        game.innerHTML = "";
+
+        statusElement.textContent = "🏁 انتهى الوقت!";
+
+        /*
+       رسالة النهاية
+    */
+
+        messageTitle.textContent = "🎉 انتهت اللعبة";
+
+        messageText.textContent = "فرّقت " + score + " بالونًا! 🥳";
+
+        message.style.display = "block";
+
+        /*
+       تحديث أفضل نتيجة
+    */
+
+        if (score > best) {
+          best = score;
+
+          bestElement.textContent = best;
+
+          localStorage.setItem("balloonsBest", best);
+        }
+      }
+
+      /* =========================================
+   زر البدء
+========================================= */
+
+      startButton.addEventListener("click", function () {
+        if (!gameRunning) {
+          startGame();
+        }
+      });
+
+      /* =========================================
+   زر إعادة اللعب
+========================================= */
+
+      restartButton.addEventListener("click", function () {
+        startGame();
+      });
+
+      /* =========================================
+   منع تحديد العناصر
+========================================= */
+
+      document.addEventListener("dragstart", function (event) {
+        event.preventDefault();
+      });
+
+      /* =========================================
+   الحالة الأولية
+========================================= */
+
+      statusElement.textContent = "اضغط «ابدأ اللعبة» للبدء 🎮";
+    </script>
+  </body>
+</html>

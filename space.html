@@ -1,0 +1,1102 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Space Invaders - Offline Games</title>
+
+    <style>
+      * {
+        box-sizing: border-box;
+        user-select: none;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: #020617;
+        color: white;
+        font-family: Arial, sans-serif;
+
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
+
+      .container {
+        width: 100%;
+        max-width: 850px;
+        padding: 15px;
+        text-align: center;
+      }
+
+      h1 {
+        margin: 0 0 12px;
+        font-size: 36px;
+      }
+
+      .info {
+        display: flex;
+        justify-content: center;
+        gap: 12px;
+        margin-bottom: 12px;
+        flex-wrap: wrap;
+      }
+
+      .info-box {
+        min-width: 110px;
+        background: #111827;
+        border: 1px solid #334155;
+        border-radius: 10px;
+        padding: 8px 15px;
+        font-size: 15px;
+      }
+
+      .info-box span {
+        display: block;
+        margin-top: 4px;
+        color: #38bdf8;
+        font-size: 22px;
+        font-weight: bold;
+      }
+
+      #game {
+        display: block;
+
+        width: 600px;
+        height: 400px;
+
+        max-width: 100%;
+
+        margin: auto;
+
+        background: #000;
+
+        border: 4px solid #334155;
+        border-radius: 12px;
+
+        touch-action: none;
+        cursor: crosshair;
+      }
+
+      .controls {
+        margin-top: 12px;
+        color: #cbd5e1;
+        font-size: 15px;
+        line-height: 1.8;
+      }
+
+      .buttons {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 10px;
+        margin-top: 17px;
+        flex-wrap: wrap;
+      }
+
+      button,
+      .back {
+        border: none;
+        padding: 11px 20px;
+        border-radius: 9px;
+
+        color: white;
+
+        font-size: 16px;
+
+        cursor: pointer;
+        text-decoration: none;
+      }
+
+      #restart {
+        background: #2563eb;
+      }
+
+      .back {
+        background: #475569;
+      }
+
+      button:hover,
+      .back:hover {
+        opacity: 0.85;
+      }
+
+      #message {
+        display: none;
+
+        margin: 15px auto 0;
+        padding: 15px;
+
+        max-width: 500px;
+
+        background: #111827;
+
+        border: 2px solid #22c55e;
+
+        border-radius: 12px;
+      }
+
+      #message h2 {
+        margin: 0 0 8px;
+        color: #4ade80;
+      }
+
+      #message p {
+        margin: 5px;
+      }
+
+      @media (max-width: 600px) {
+        .container {
+          padding: 10px;
+        }
+
+        h1 {
+          font-size: 29px;
+        }
+
+        .info {
+          gap: 6px;
+        }
+
+        .info-box {
+          min-width: 85px;
+          padding: 7px 10px;
+          font-size: 13px;
+        }
+
+        .info-box span {
+          font-size: 19px;
+        }
+
+        .controls {
+          font-size: 13px;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="container">
+      <h1>👾 Space Invaders</h1>
+
+      <div class="info">
+        <div class="info-box">
+          النقاط
+
+          <span id="score">0</span>
+        </div>
+
+        <div class="info-box">
+          المستوى
+
+          <span id="level">1</span>
+        </div>
+
+        <div class="info-box">
+          الأرواح
+
+          <span id="lives">3</span>
+        </div>
+      </div>
+
+      <canvas id="game" width="800" height="600"></canvas>
+
+      <div class="controls">
+        ⌨️ التحرك:
+        <strong>← →</strong>
+        أو
+        <strong>A D</strong>
+
+        <br />
+
+        🔫 إطلاق النار:
+        <strong>Space</strong>
+
+        <br />
+
+        📱 الهاتف: اسحب السفينة واضغط على الشاشة لإطلاق النار
+      </div>
+
+      <div class="buttons">
+        <button id="restart" type="button">🔄 إعادة اللعب</button>
+
+        <a href="index.html" class="back"> ← العودة إلى الألعاب </a>
+      </div>
+
+      <div id="message">
+        <h2 id="messageTitle">🎉 مبروك!</h2>
+
+        <p id="messageText">انتهت اللعبة</p>
+      </div>
+    </div>
+
+    <script>
+      /* =========================================
+   Canvas
+========================================= */
+
+      const canvas = document.getElementById("game");
+
+      const ctx = canvas.getContext("2d");
+
+      /* =========================================
+   عناصر الصفحة
+========================================= */
+
+      const scoreElement = document.getElementById("score");
+
+      const levelElement = document.getElementById("level");
+
+      const livesElement = document.getElementById("lives");
+
+      const restartButton = document.getElementById("restart");
+
+      const message = document.getElementById("message");
+
+      const messageTitle = document.getElementById("messageTitle");
+
+      const messageText = document.getElementById("messageText");
+
+      /* =========================================
+   اللاعب
+========================================= */
+
+      const player = {
+        x: 0,
+
+        y: canvas.height - 55,
+
+        width: 55,
+
+        height: 25,
+
+        speed: 7,
+      };
+
+      /* =========================================
+   الرصاص
+========================================= */
+
+      let bullets = [];
+
+      const bulletSpeed = 8;
+
+      /* =========================================
+   أعداء
+========================================= */
+
+      let enemies = [];
+
+      const enemyRows = 4;
+
+      const enemyColumns = 8;
+
+      const enemyWidth = 42;
+
+      const enemyHeight = 28;
+
+      const enemyGapX = 18;
+
+      const enemyGapY = 18;
+
+      /* =========================================
+   حالة الأعداء
+========================================= */
+
+      let enemyDirection = 1;
+
+      let enemySpeed = 0.7;
+
+      let enemyDrop = 22;
+
+      /* =========================================
+   حالة اللعبة
+========================================= */
+
+      let score = 0;
+
+      let lives = 3;
+
+      let level = 1;
+
+      let gameRunning = true;
+
+      let enemyBullets = [];
+
+      let lastEnemyShot = 0;
+
+      /* =========================================
+   أزرار التحكم
+========================================= */
+
+      const keys = {};
+
+      /* =========================================
+   إنشاء الأعداء
+========================================= */
+
+      function createEnemies() {
+        enemies = [];
+
+        enemyDirection = 1;
+
+        enemySpeed = 0.7 + (level - 1) * 0.2;
+
+        const totalWidth =
+          enemyColumns * enemyWidth + (enemyColumns - 1) * enemyGapX;
+
+        const startX = (canvas.width - totalWidth) / 2;
+
+        const startY = 65;
+
+        for (let row = 0; row < enemyRows; row++) {
+          for (let column = 0; column < enemyColumns; column++) {
+            enemies.push({
+              x: startX + column * (enemyWidth + enemyGapX),
+
+              y: startY + row * (enemyHeight + enemyGapY),
+
+              width: enemyWidth,
+
+              height: enemyHeight,
+
+              row: row,
+
+              alive: true,
+            });
+          }
+        }
+      }
+
+      /* =========================================
+   إعادة اللاعب
+========================================= */
+
+      function resetPlayer() {
+        player.x = canvas.width / 2 - player.width / 2;
+      }
+
+      /* =========================================
+   رسم الخلفية
+========================================= */
+
+      function drawBackground() {
+        ctx.fillStyle = "#000000";
+
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        /*
+       النجوم
+    */
+
+        ctx.fillStyle = "#ffffff";
+
+        for (let i = 0; i < 80; i++) {
+          const x = (i * 97) % canvas.width;
+
+          const y = (i * 53) % (canvas.height - 90);
+
+          const size = i % 3 === 0 ? 2 : 1;
+
+          ctx.fillRect(x, y, size, size);
+        }
+      }
+
+      /* =========================================
+   رسم اللاعب
+========================================= */
+
+      function drawPlayer() {
+        /*
+       جسم السفينة
+    */
+
+        ctx.fillStyle = "#38bdf8";
+
+        ctx.fillRect(
+          player.x + 8,
+
+          player.y + 10,
+
+          player.width - 16,
+
+          player.height - 10
+        );
+
+        /*
+       رأس السفينة
+    */
+
+        ctx.beginPath();
+
+        ctx.moveTo(
+          player.x + player.width / 2,
+
+          player.y
+        );
+
+        ctx.lineTo(
+          player.x + 5,
+
+          player.y + player.height
+        );
+
+        ctx.lineTo(
+          player.x + player.width - 5,
+
+          player.y + player.height
+        );
+
+        ctx.closePath();
+
+        ctx.fill();
+
+        /*
+       المدفع
+    */
+
+        ctx.fillStyle = "#f8fafc";
+
+        ctx.fillRect(
+          player.x + player.width / 2 - 3,
+
+          player.y - 8,
+
+          6,
+
+          12
+        );
+      }
+
+      /* =========================================
+   رسم الأعداء
+========================================= */
+
+      function drawEnemies() {
+        enemies.forEach(function (enemy) {
+          if (!enemy.alive) {
+            return;
+          }
+
+          /*
+               لون مختلف حسب الصف
+            */
+
+          if (enemy.row === 0) {
+            ctx.fillStyle = "#f43f5e";
+          } else if (enemy.row === 1) {
+            ctx.fillStyle = "#a855f7";
+          } else if (enemy.row === 2) {
+            ctx.fillStyle = "#22c55e";
+          } else {
+            ctx.fillStyle = "#facc15";
+          }
+
+          /*
+               جسم العدو
+            */
+
+          ctx.fillRect(
+            enemy.x + 5,
+
+            enemy.y + 7,
+
+            enemy.width - 10,
+
+            enemy.height - 7
+          );
+
+          /*
+               الرأس
+            */
+
+          ctx.fillRect(
+            enemy.x + 11,
+
+            enemy.y,
+
+            enemy.width - 22,
+
+            10
+          );
+
+          /*
+               العيون
+            */
+
+          ctx.fillStyle = "#000000";
+
+          ctx.fillRect(
+            enemy.x + 11,
+
+            enemy.y + 10,
+
+            6,
+
+            6
+          );
+
+          ctx.fillRect(
+            enemy.x + enemy.width - 17,
+
+            enemy.y + 10,
+
+            6,
+
+            6
+          );
+
+          /*
+               الأرجل
+            */
+
+          ctx.fillRect(
+            enemy.x + 5,
+
+            enemy.y + enemy.height - 5,
+
+            8,
+
+            8
+          );
+
+          ctx.fillRect(
+            enemy.x + enemy.width - 13,
+
+            enemy.y + enemy.height - 5,
+
+            8,
+
+            8
+          );
+        });
+      }
+
+      /* =========================================
+   رسم رصاص اللاعب
+========================================= */
+
+      function drawBullets() {
+        ctx.fillStyle = "#f8fafc";
+
+        bullets.forEach(function (bullet) {
+          ctx.fillRect(
+            bullet.x,
+
+            bullet.y,
+
+            bullet.width,
+
+            bullet.height
+          );
+        });
+      }
+
+      /* =========================================
+   رسم رصاص الأعداء
+========================================= */
+
+      function drawEnemyBullets() {
+        ctx.fillStyle = "#f43f5e";
+
+        enemyBullets.forEach(function (bullet) {
+          ctx.fillRect(
+            bullet.x,
+
+            bullet.y,
+
+            bullet.width,
+
+            bullet.height
+          );
+        });
+      }
+
+      /* =========================================
+   إطلاق النار
+========================================= */
+
+      function shoot() {
+        if (!gameRunning) {
+          return;
+        }
+
+        /*
+       منع إطلاق عدد كبير جدًا
+    */
+
+        if (bullets.length >= 4) {
+          return;
+        }
+
+        bullets.push({
+          x: player.x + player.width / 2 - 3,
+
+          y: player.y - 10,
+
+          width: 6,
+
+          height: 16,
+        });
+      }
+
+      /* =========================================
+   إطلاق أعداء
+========================================= */
+
+      function enemyShoot() {
+        const aliveEnemies = enemies.filter(function (enemy) {
+          return enemy.alive;
+        });
+
+        if (aliveEnemies.length === 0) {
+          return;
+        }
+
+        /*
+       اختيار عدو عشوائي
+    */
+
+        const enemy =
+          aliveEnemies[Math.floor(Math.random() * aliveEnemies.length)];
+
+        enemyBullets.push({
+          x: enemy.x + enemy.width / 2 - 3,
+
+          y: enemy.y + enemy.height,
+
+          width: 6,
+
+          height: 15,
+
+          speed: 4,
+        });
+      }
+
+      /* =========================================
+   تحريك اللاعب
+========================================= */
+
+      function movePlayer() {
+        if (keys["arrowleft"] || keys["a"]) {
+          player.x -= player.speed;
+        }
+
+        if (keys["arrowright"] || keys["d"]) {
+          player.x += player.speed;
+        }
+
+        if (player.x < 0) {
+          player.x = 0;
+        }
+
+        if (player.x + player.width > canvas.width) {
+          player.x = canvas.width - player.width;
+        }
+      }
+
+      /* =========================================
+   تحريك الرصاص
+========================================= */
+
+      function updateBullets() {
+        bullets.forEach(function (bullet) {
+          bullet.y -= bulletSpeed;
+        });
+
+        bullets = bullets.filter(function (bullet) {
+          return bullet.y + bullet.height > 0;
+        });
+      }
+
+      /* =========================================
+   تحريك رصاص الأعداء
+========================================= */
+
+      function updateEnemyBullets() {
+        enemyBullets.forEach(function (bullet) {
+          bullet.y += bullet.speed;
+        });
+
+        enemyBullets = enemyBullets.filter(function (bullet) {
+          return bullet.y < canvas.height;
+        });
+      }
+
+      /* =========================================
+   تحريك الأعداء
+========================================= */
+
+      function updateEnemies() {
+        let hitEdge = false;
+
+        enemies.forEach(function (enemy) {
+          if (!enemy.alive) {
+            return;
+          }
+
+          enemy.x += enemySpeed * enemyDirection;
+
+          if (enemy.x <= 5 || enemy.x + enemy.width >= canvas.width - 5) {
+            hitEdge = true;
+          }
+        });
+
+        if (hitEdge) {
+          enemyDirection *= -1;
+
+          enemies.forEach(function (enemy) {
+            if (enemy.alive) {
+              enemy.y += enemyDrop;
+            }
+          });
+        }
+
+        /*
+       زيادة سرعة الأعداء
+       كلما قل عددهم
+    */
+
+        const aliveCount = enemies.filter(function (enemy) {
+          return enemy.alive;
+        }).length;
+
+        const total = enemyRows * enemyColumns;
+
+        if (aliveCount < total * 0.5) {
+          enemySpeed = Math.max(1, 1.2 + (level - 1) * 0.2);
+        }
+
+        /*
+       إذا وصل الأعداء
+       إلى اللاعب
+    */
+
+        for (const enemy of enemies) {
+          if (enemy.alive && enemy.y + enemy.height >= player.y) {
+            gameOver();
+
+            return;
+          }
+        }
+      }
+
+      /* =========================================
+   فحص اصطدام الرصاص بالأعداء
+========================================= */
+
+      function checkBulletCollisions() {
+        for (let i = bullets.length - 1; i >= 0; i--) {
+          const bullet = bullets[i];
+
+          for (let j = 0; j < enemies.length; j++) {
+            const enemy = enemies[j];
+
+            if (!enemy.alive) {
+              continue;
+            }
+
+            if (
+              bullet.x < enemy.x + enemy.width &&
+              bullet.x + bullet.width > enemy.x &&
+              bullet.y < enemy.y + enemy.height &&
+              bullet.y + bullet.height > enemy.y
+            ) {
+              enemy.alive = false;
+
+              bullets.splice(i, 1);
+
+              score += 10;
+
+              scoreElement.textContent = score;
+
+              break;
+            }
+          }
+        }
+      }
+
+      /* =========================================
+   فحص اصطدام رصاص الأعداء
+========================================= */
+
+      function checkPlayerHit() {
+        for (let i = enemyBullets.length - 1; i >= 0; i--) {
+          const bullet = enemyBullets[i];
+
+          if (
+            bullet.x < player.x + player.width &&
+            bullet.x + bullet.width > player.x &&
+            bullet.y < player.y + player.height &&
+            bullet.y + bullet.height > player.y
+          ) {
+            enemyBullets.splice(i, 1);
+
+            loseLife();
+
+            return;
+          }
+        }
+      }
+
+      /* =========================================
+   فحص مستوى جديد
+========================================= */
+
+      function checkLevel() {
+        const alive = enemies.some(function (enemy) {
+          return enemy.alive;
+        });
+
+        if (!alive) {
+          level++;
+
+          levelElement.textContent = level;
+
+          bullets = [];
+
+          enemyBullets = [];
+
+          createEnemies();
+
+          resetPlayer();
+        }
+      }
+
+      /* =========================================
+   خسارة حياة
+========================================= */
+
+      function loseLife() {
+        lives--;
+
+        livesElement.textContent = lives;
+
+        if (lives <= 0) {
+          gameOver();
+
+          return;
+        }
+
+        resetPlayer();
+
+        enemyBullets = [];
+      }
+
+      /* =========================================
+   نهاية اللعبة
+========================================= */
+
+      function gameOver() {
+        gameRunning = false;
+
+        messageTitle.textContent = "💥 انتهت اللعبة";
+
+        messageText.textContent = "نتيجتك: " + score + " نقطة";
+
+        message.style.display = "block";
+      }
+
+      /* =========================================
+   تشغيل اللعبة
+========================================= */
+
+      function updateGame() {
+        if (!gameRunning) {
+          return;
+        }
+
+        movePlayer();
+
+        updateBullets();
+
+        updateEnemyBullets();
+
+        updateEnemies();
+
+        checkBulletCollisions();
+
+        checkPlayerHit();
+
+        checkLevel();
+
+        /*
+       إطلاق نار الأعداء
+    */
+
+        const now = Date.now();
+
+        if (now - lastEnemyShot > 900) {
+          enemyShoot();
+
+          lastEnemyShot = now;
+        }
+      }
+
+      /* =========================================
+   رسم اللعبة
+========================================= */
+
+      function drawGame() {
+        drawBackground();
+
+        drawEnemies();
+
+        drawPlayer();
+
+        drawBullets();
+
+        drawEnemyBullets();
+      }
+
+      /* =========================================
+   لوحة المفاتيح
+========================================= */
+
+      document.addEventListener("keydown", function (event) {
+        const key = event.key.toLowerCase();
+
+        keys[key] = true;
+
+        if (event.code === "Space") {
+          event.preventDefault();
+
+          shoot();
+        }
+
+        if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+          event.preventDefault();
+        }
+      });
+
+      document.addEventListener("keyup", function (event) {
+        keys[event.key.toLowerCase()] = false;
+      });
+
+      /* =========================================
+   التحكم بالماوس
+========================================= */
+
+      canvas.addEventListener("mousemove", function (event) {
+        const rect = canvas.getBoundingClientRect();
+
+        const scaleX = canvas.width / rect.width;
+
+        const mouseX = (event.clientX - rect.left) * scaleX;
+
+        player.x = mouseX - player.width / 2;
+
+        if (player.x < 0) {
+          player.x = 0;
+        }
+
+        if (player.x + player.width > canvas.width) {
+          player.x = canvas.width - player.width;
+        }
+      });
+
+      /* =========================================
+   التحكم بالهاتف
+========================================= */
+
+      canvas.addEventListener(
+        "touchmove",
+        function (event) {
+          event.preventDefault();
+
+          const rect = canvas.getBoundingClientRect();
+
+          const scaleX = canvas.width / rect.width;
+
+          const touchX = (event.touches[0].clientX - rect.left) * scaleX;
+
+          player.x = touchX - player.width / 2;
+
+          if (player.x < 0) {
+            player.x = 0;
+          }
+
+          if (player.x + player.width > canvas.width) {
+            player.x = canvas.width - player.width;
+          }
+        },
+        {
+          passive: false,
+        }
+      );
+
+      /* =========================================
+   إطلاق النار باللمس
+========================================= */
+
+      canvas.addEventListener(
+        "touchstart",
+        function (event) {
+          event.preventDefault();
+
+          shoot();
+        },
+        {
+          passive: false,
+        }
+      );
+
+      /* =========================================
+   زر إعادة اللعب
+========================================= */
+
+      restartButton.addEventListener("click", function () {
+        score = 0;
+
+        lives = 3;
+
+        level = 1;
+
+        gameRunning = true;
+
+        bullets = [];
+
+        enemyBullets = [];
+
+        lastEnemyShot = 0;
+
+        scoreElement.textContent = "0";
+
+        livesElement.textContent = "3";
+
+        levelElement.textContent = "1";
+
+        message.style.display = "none";
+
+        resetPlayer();
+
+        createEnemies();
+      });
+
+      /* =========================================
+   الحلقة الرئيسية
+========================================= */
+
+      function gameLoop() {
+        updateGame();
+
+        drawGame();
+
+        requestAnimationFrame(gameLoop);
+      }
+
+      /* =========================================
+   البداية
+========================================= */
+
+      resetPlayer();
+
+      createEnemies();
+
+      gameLoop();
+    </script>
+  </body>
+</html>

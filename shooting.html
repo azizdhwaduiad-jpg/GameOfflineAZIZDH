@@ -1,0 +1,1902 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Shooting Game - 5 Stages</title>
+
+    <style>
+      * {
+        box-sizing: border-box;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+
+        display: flex;
+        justify-content: center;
+        align-items: center;
+
+        background: #020617;
+        color: white;
+
+        font-family: Arial, sans-serif;
+      }
+
+      .game-container {
+        width: 100%;
+        max-width: 520px;
+        padding: 12px;
+
+        text-align: center;
+      }
+
+      h1 {
+        margin: 5px 0 10px;
+        font-size: 30px;
+      }
+
+      /* =========================
+           المعلومات
+        ========================= */
+
+      .info {
+        display: flex;
+        justify-content: space-around;
+        align-items: center;
+
+        margin-bottom: 10px;
+        padding: 8px;
+
+        background: #111827;
+        border-radius: 10px;
+
+        font-size: 15px;
+      }
+
+      .info div {
+        min-width: 65px;
+      }
+
+      .info span {
+        font-weight: bold;
+        color: #38bdf8;
+      }
+
+      #stageName {
+        color: #facc15;
+      }
+
+      /* =========================
+           منطقة اللعبة
+        ========================= */
+
+      #game {
+        position: relative;
+
+        width: 380px;
+        height: 600px;
+
+        max-width: 94vw;
+        max-height: 70vh;
+
+        margin: auto;
+
+        overflow: hidden;
+
+        background: radial-gradient(
+            circle at 20% 20%,
+            #1e293b 1px,
+            transparent 2px
+          ),
+          radial-gradient(circle at 70% 40%, #334155 1px, transparent 2px),
+          radial-gradient(circle at 40% 80%, #1e293b 1px, transparent 2px),
+          #020617;
+
+        background-size: 100px 100px;
+
+        border: 4px solid #334155;
+        border-radius: 14px;
+
+        box-shadow: 0 0 25px rgba(0, 0, 0, 0.7);
+      }
+
+      /* =========================
+           اللاعب
+        ========================= */
+
+      #player {
+        position: absolute;
+
+        width: 55px;
+        height: 48px;
+
+        left: 160px;
+        bottom: 20px;
+
+        background: #22c55e;
+
+        border-radius: 12px 12px 6px 6px;
+
+        border: 3px solid #15803d;
+
+        z-index: 20;
+
+        transition: transform 0.05s;
+      }
+
+      #player::before {
+        content: "";
+
+        position: absolute;
+
+        width: 25px;
+        height: 20px;
+
+        left: 12px;
+        top: -12px;
+
+        background: #38bdf8;
+
+        border-radius: 12px 12px 4px 4px;
+      }
+
+      #player::after {
+        content: "";
+
+        position: absolute;
+
+        width: 8px;
+        height: 20px;
+
+        left: 21px;
+        top: -30px;
+
+        background: #94a3b8;
+
+        border-radius: 5px;
+      }
+
+      /* =========================
+           رصاص اللاعب
+        ========================= */
+
+      .bullet {
+        position: absolute;
+
+        width: 6px;
+        height: 20px;
+
+        background: #facc15;
+
+        border-radius: 5px;
+
+        box-shadow: 0 0 8px #facc15;
+
+        z-index: 15;
+      }
+
+      /* =========================
+           رصاص الأعداء
+        ========================= */
+
+      .enemy-bullet {
+        position: absolute;
+
+        width: 7px;
+        height: 17px;
+
+        background: #fb7185;
+
+        border-radius: 5px;
+
+        box-shadow: 0 0 10px #ef4444;
+
+        z-index: 14;
+      }
+
+      /* =========================
+           الأعداء
+        ========================= */
+
+      .enemy {
+        position: absolute;
+
+        width: 46px;
+        height: 46px;
+
+        border-radius: 50%;
+
+        border: 3px solid;
+
+        z-index: 10;
+
+        box-shadow: 0 0 10px rgba(239, 68, 68, 0.5);
+      }
+
+      /* المرحلة 1
+           عدو أحمر
+        */
+
+      .enemy.red {
+        background: #ef4444;
+        border-color: #991b1b;
+      }
+
+      /* المرحلة 2
+           عدو أخضر سريع
+        */
+
+      .enemy.green {
+        background: #22c55e;
+        border-color: #15803d;
+
+        box-shadow: 0 0 15px rgba(34, 197, 94, 0.8);
+      }
+
+      /* المرحلة 3
+           عدو يطلق النار
+        */
+
+      .enemy.shooter {
+        background: #eab308;
+        border-color: #a16207;
+
+        box-shadow: 0 0 15px rgba(234, 179, 8, 0.8);
+      }
+
+      /* المرحلة 4
+           عدو قوي
+        */
+
+      .enemy.tank {
+        width: 60px;
+        height: 60px;
+
+        background: #a855f7;
+        border-color: #6b21a8;
+
+        box-shadow: 0 0 18px rgba(168, 85, 247, 0.8);
+      }
+
+      /* =========================
+           القائد
+        ========================= */
+
+      .enemy.leader {
+        width: 78px;
+        height: 78px;
+
+        background: #2563eb;
+        border-color: #1e3a8a;
+
+        box-shadow: 0 0 25px rgba(37, 99, 235, 0.9);
+
+        z-index: 12;
+      }
+
+      /* القائد النهائي */
+
+      .enemy.final-boss {
+        width: 100px;
+        height: 100px;
+
+        background: #dc2626;
+        border-color: #7f1d1d;
+
+        box-shadow: 0 0 35px rgba(220, 38, 38, 1);
+
+        z-index: 12;
+      }
+
+      /* عيون الأعداء */
+
+      .enemy::before {
+        content: "";
+
+        position: absolute;
+
+        width: 8px;
+        height: 8px;
+
+        background: white;
+
+        border-radius: 50%;
+
+        left: 8px;
+        top: 10px;
+
+        box-shadow: 20px 0 0 white;
+      }
+
+      .enemy::after {
+        content: "";
+
+        position: absolute;
+
+        width: 18px;
+        height: 6px;
+
+        background: #111827;
+
+        border-radius: 5px;
+
+        left: 11px;
+        bottom: 9px;
+      }
+
+      .leader::after,
+      .final-boss::after {
+        width: 30px;
+        height: 8px;
+
+        left: 22px;
+        bottom: 15px;
+      }
+
+      /* =========================
+           انفجار
+        ========================= */
+
+      .explosion {
+        position: absolute;
+
+        border-radius: 50%;
+
+        background: #facc15;
+
+        box-shadow: 0 0 20px #f97316;
+
+        animation: explode 0.3s linear forwards;
+
+        z-index: 30;
+      }
+
+      @keyframes explode {
+        0% {
+          transform: scale(0.3);
+          opacity: 1;
+        }
+
+        100% {
+          transform: scale(1.8);
+          opacity: 0;
+        }
+      }
+
+      /* =========================
+           أزرار التحكم
+        ========================= */
+
+      .controls {
+        display: flex;
+
+        justify-content: center;
+
+        gap: 12px;
+
+        margin-top: 12px;
+      }
+
+      .controls button,
+      #pause,
+      #restart {
+        border: none;
+
+        border-radius: 10px;
+
+        color: white;
+
+        cursor: pointer;
+
+        font-size: 20px;
+
+        touch-action: manipulation;
+      }
+
+      .controls button {
+        width: 75px;
+        height: 55px;
+
+        background: #2563eb;
+      }
+
+      .controls button:active {
+        transform: scale(0.92);
+      }
+
+      #shoot {
+        background: #dc2626;
+      }
+
+      #pause {
+        margin-top: 12px;
+
+        padding: 10px 25px;
+
+        background: #64748b;
+      }
+
+      #restart {
+        margin-top: 12px;
+
+        padding: 11px 25px;
+
+        background: #22c55e;
+      }
+
+      /* =========================
+           رسالة المرحلة
+        ========================= */
+
+      #stageMessage {
+        position: absolute;
+
+        left: 50%;
+        top: 45%;
+
+        transform: translate(-50%, -50%);
+
+        width: 90%;
+
+        padding: 18px;
+
+        background: rgba(2, 6, 23, 0.92);
+
+        border: 2px solid #38bdf8;
+
+        border-radius: 15px;
+
+        font-size: 25px;
+
+        font-weight: bold;
+
+        z-index: 100;
+
+        display: none;
+
+        box-shadow: 0 0 30px rgba(56, 189, 248, 0.6);
+      }
+
+      /* =========================
+           Game Over / Victory
+        ========================= */
+
+      #gameOver {
+        display: none;
+
+        margin-top: 10px;
+
+        padding: 15px;
+
+        background: #1e293b;
+
+        border-radius: 10px;
+
+        font-size: 20px;
+
+        font-weight: bold;
+
+        color: #f87171;
+      }
+
+      #victoryText {
+        color: #facc15;
+      }
+
+      #bestScore {
+        color: #facc15;
+      }
+
+      /* =========================
+           الرجوع
+        ========================= */
+
+      .back {
+        display: block;
+
+        margin-top: 14px;
+
+        color: #94a3b8;
+
+        text-decoration: none;
+      }
+
+      .back:hover {
+        color: white;
+      }
+
+      /* =========================
+           الهاتف
+        ========================= */
+
+      @media (max-width: 500px) {
+        #game {
+          width: 330px;
+          height: 560px;
+        }
+
+        #player {
+          left: 137px;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="game-container">
+      <h1>🎯 Shooting Game</h1>
+
+      <!-- المعلومات -->
+
+      <div class="info">
+        <div>
+          🏆
+          <span id="score">0</span>
+        </div>
+
+        <div>
+          ❤️
+          <span id="lives">3</span>
+        </div>
+
+        <div>
+          📈
+          <span id="level">1</span>
+        </div>
+
+        <div>
+          ⭐
+          <span id="best">0</span>
+        </div>
+      </div>
+
+      <!-- اسم المرحلة -->
+
+      <div style="margin-bottom: 8px">
+        <span id="stageName"> 🔴 المرحلة 1 </span>
+      </div>
+
+      <!-- اللعبة -->
+
+      <div id="game">
+        <div id="player"></div>
+
+        <div id="stageMessage"></div>
+      </div>
+
+      <!-- التحكم -->
+
+      <div class="controls">
+        <button id="left" type="button">⬅️</button>
+
+        <button id="shoot" type="button">🔫</button>
+
+        <button id="right" type="button">➡️</button>
+      </div>
+
+      <button id="pause" type="button">⏸️ إيقاف</button>
+
+      <button id="restart" type="button">🔄 إعادة اللعب</button>
+
+      <div id="gameOver">
+        <div id="victoryText">💀 انتهت اللعبة!</div>
+
+        <br />
+
+        النقاط:
+        <span id="finalScore">0</span>
+
+        <br />
+
+        أفضل نتيجة:
+        <span id="bestScore">0</span>
+      </div>
+
+      <a href="index.html" class="back"> ← العودة إلى الألعاب </a>
+    </div>
+
+    <script>
+      /* =========================================
+   العناصر
+========================================= */
+
+      const game = document.getElementById("game");
+
+      const player = document.getElementById("player");
+
+      const scoreElement = document.getElementById("score");
+
+      const livesElement = document.getElementById("lives");
+
+      const levelElement = document.getElementById("level");
+
+      const bestElement = document.getElementById("best");
+
+      const stageName = document.getElementById("stageName");
+
+      const stageMessage = document.getElementById("stageMessage");
+
+      const finalScore = document.getElementById("finalScore");
+
+      const bestScore = document.getElementById("bestScore");
+
+      const gameOver = document.getElementById("gameOver");
+
+      const victoryText = document.getElementById("victoryText");
+
+      const leftButton = document.getElementById("left");
+
+      const rightButton = document.getElementById("right");
+
+      const shootButton = document.getElementById("shoot");
+
+      const pauseButton = document.getElementById("pause");
+
+      const restartButton = document.getElementById("restart");
+
+      /* =========================================
+   متغيرات اللعبة
+========================================= */
+
+      let playerX = 160;
+
+      let score = 0;
+
+      let lives = 3;
+
+      let level = 1;
+
+      const MAX_LEVEL = 5;
+
+      const LEVEL_SCORE = 200;
+
+      let playerSpeed = 6;
+
+      let enemySpeed = 2;
+
+      let enemyInterval = 1000;
+
+      let bulletSpeed = 9;
+
+      let lastEnemyTime = 0;
+
+      let lastTime = 0;
+
+      let animationId;
+
+      let gameRunning = true;
+
+      let paused = false;
+
+      let shooting = false;
+
+      let lastShotTime = 0;
+
+      let shotDelay = 180;
+
+      let bullets = [];
+
+      let enemies = [];
+
+      let enemyBullets = [];
+
+      let lastEnemyShotTime = 0;
+
+      let enemyShotInterval = 1200;
+
+      let leaderSpawned = false;
+
+      let finalBossSpawned = false;
+
+      /* =========================================
+   أفضل نتيجة
+========================================= */
+
+      let best = Number(localStorage.getItem("shootingBest")) || 0;
+
+      bestElement.textContent = best;
+
+      /* =========================================
+   معلومات المرحلة
+========================================= */
+
+      function updateInfo() {
+        scoreElement.textContent = score;
+
+        livesElement.textContent = lives;
+
+        levelElement.textContent = level;
+
+        bestElement.textContent = best;
+      }
+
+      /* =========================================
+   اسم المرحلة
+========================================= */
+
+      function updateStageName() {
+        if (level === 1) {
+          stageName.textContent = "🔴 المرحلة 1 - الأعداء الحمر";
+        } else if (level === 2) {
+          stageName.textContent = "🟢 المرحلة 2 - الأعداء السريعون";
+        } else if (level === 3) {
+          stageName.textContent = "🟡 المرحلة 3 - أعداء يطلقون النار";
+        } else if (level === 4) {
+          stageName.textContent = "🟣 المرحلة 4 - القائد";
+        } else if (level === 5) {
+          stageName.textContent = "🔥 المرحلة 5 - المعركة النهائية";
+        }
+      }
+
+      /* =========================================
+   رسالة المرحلة
+========================================= */
+
+      function showStageMessage(text) {
+        stageMessage.textContent = text;
+
+        stageMessage.style.display = "block";
+
+        setTimeout(function () {
+          stageMessage.style.display = "none";
+        }, 1800);
+      }
+
+      /* =========================================
+   تحريك اللاعب
+========================================= */
+
+      function moveLeft() {
+        if (!gameRunning || paused) {
+          return;
+        }
+
+        playerX -= playerSpeed;
+
+        if (playerX < 5) {
+          playerX = 5;
+        }
+
+        player.style.left = playerX + "px";
+      }
+
+      function moveRight() {
+        if (!gameRunning || paused) {
+          return;
+        }
+
+        playerX += playerSpeed;
+
+        const maxX = game.clientWidth - player.offsetWidth - 5;
+
+        if (playerX > maxX) {
+          playerX = maxX;
+        }
+
+        player.style.left = playerX + "px";
+      }
+
+      /* =========================================
+   إطلاق النار
+========================================= */
+
+      function shoot() {
+        if (!gameRunning || paused) {
+          return;
+        }
+
+        const now = performance.now();
+
+        if (now - lastShotTime < shotDelay) {
+          return;
+        }
+
+        lastShotTime = now;
+
+        const bullet = document.createElement("div");
+
+        bullet.className = "bullet";
+
+        const x = playerX + player.offsetWidth / 2 - 3;
+
+        const y = player.offsetTop - 20;
+
+        bullet.style.left = x + "px";
+
+        bullet.style.top = y + "px";
+
+        game.appendChild(bullet);
+
+        bullets.push({
+          element: bullet,
+
+          x: x,
+
+          y: y,
+        });
+      }
+
+      /* =========================================
+   إنشاء عدو
+========================================= */
+
+      function createEnemy() {
+        if (!gameRunning || paused) {
+          return;
+        }
+
+        const enemy = document.createElement("div");
+
+        let type = "red";
+
+        let size = 46;
+
+        let hp = 1;
+
+        let speed = enemySpeed;
+
+        let canShoot = false;
+
+        /* =========================
+       المرحلة 1
+    ========================= */
+
+        if (level === 1) {
+          type = "red";
+
+          hp = 1;
+
+          speed = 2;
+        } else if (level === 2) {
+
+        /* =========================
+       المرحلة 2
+    ========================= */
+          type = "green";
+
+          hp = 1;
+
+          speed = 4;
+        } else if (level === 3) {
+
+        /* =========================
+       المرحلة 3
+    ========================= */
+          type = "shooter";
+
+          hp = 2;
+
+          speed = 2.5;
+
+          canShoot = true;
+        } else if (level === 4) {
+
+        /* =========================
+       المرحلة 4
+    ========================= */
+          const random = Math.random();
+
+          if (random < 0.2 && !leaderSpawned) {
+            type = "leader";
+
+            size = 78;
+
+            hp = 6;
+
+            speed = 1.5;
+
+            leaderSpawned = true;
+          } else {
+            type = "tank";
+
+            size = 60;
+
+            hp = 4;
+
+            speed = 2;
+          }
+        } else if (level === 5) {
+
+        /* =========================
+       المرحلة 5
+    ========================= */
+          const random = Math.random();
+
+          /*
+          القائد النهائي
+        */
+
+          if (!finalBossSpawned && score >= 850) {
+            createFinalBoss();
+
+            finalBossSpawned = true;
+
+            return;
+          }
+
+          /*
+          جميع الأنواع
+        */
+
+          if (random < 0.25) {
+            type = "red";
+
+            hp = 1;
+
+            speed = 2.5;
+          } else if (random < 0.5) {
+            type = "green";
+
+            hp = 1;
+
+            speed = 4.5;
+          } else if (random < 0.75) {
+            type = "shooter";
+
+            hp = 2;
+
+            speed = 2.5;
+
+            canShoot = true;
+          } else {
+            type = "tank";
+
+            size = 60;
+
+            hp = 4;
+
+            speed = 2;
+          }
+        }
+
+        enemy.className = "enemy " + type;
+
+        const maxX = game.clientWidth - size;
+
+        const x = Math.random() * maxX;
+
+        const y = -size;
+
+        enemy.style.left = x + "px";
+
+        enemy.style.top = y + "px";
+
+        game.appendChild(enemy);
+
+        enemies.push({
+          element: enemy,
+
+          x: x,
+
+          y: y,
+
+          hp: hp,
+
+          maxHp: hp,
+
+          speed: speed,
+
+          size: size,
+
+          type: type,
+
+          canShoot: canShoot,
+
+          lastShot: 0,
+        });
+      }
+
+      /* =========================================
+   القائد النهائي
+========================================= */
+
+      function createFinalBoss() {
+        const boss = document.createElement("div");
+
+        boss.className = "enemy final-boss";
+
+        const size = 100;
+
+        const x = (game.clientWidth - size) / 2;
+
+        const y = -110;
+
+        boss.style.left = x + "px";
+
+        boss.style.top = y + "px";
+
+        game.appendChild(boss);
+
+        enemies.push({
+          element: boss,
+
+          x: x,
+
+          y: y,
+
+          hp: 15,
+
+          maxHp: 15,
+
+          speed: 0.8,
+
+          size: size,
+
+          type: "final-boss",
+
+          canShoot: true,
+
+          lastShot: 0,
+        });
+
+        showStageMessage("👑 القائد النهائي!");
+      }
+
+      /* =========================================
+   تحريك الرصاص
+========================================= */
+
+      function moveBullets(deltaTime) {
+        const amount = bulletSpeed * (deltaTime / 16.67);
+
+        for (let i = bullets.length - 1; i >= 0; i--) {
+          const bullet = bullets[i];
+
+          bullet.y -= amount;
+
+          bullet.element.style.top = bullet.y + "px";
+
+          if (bullet.y < -30) {
+            bullet.element.remove();
+
+            bullets.splice(i, 1);
+          }
+        }
+      }
+
+      /* =========================================
+   تحريك رصاص الأعداء
+========================================= */
+
+      function moveEnemyBullets(deltaTime) {
+        const amount = 4 * (deltaTime / 16.67);
+
+        for (let i = enemyBullets.length - 1; i >= 0; i--) {
+          const bullet = enemyBullets[i];
+
+          bullet.y += amount;
+
+          bullet.element.style.top = bullet.y + "px";
+
+          if (bullet.y > game.clientHeight + 30) {
+            bullet.element.remove();
+
+            enemyBullets.splice(i, 1);
+          }
+        }
+      }
+
+      /* =========================================
+   إطلاق العدو للرصاص
+========================================= */
+
+      function enemyShoot(enemy) {
+        if (!enemy.canShoot || !enemy.element.isConnected) {
+          return;
+        }
+
+        const bullet = document.createElement("div");
+
+        bullet.className = "enemy-bullet";
+
+        const x = enemy.x + enemy.size / 2 - 3;
+
+        const y = enemy.y + enemy.size;
+
+        bullet.style.left = x + "px";
+
+        bullet.style.top = y + "px";
+
+        game.appendChild(bullet);
+
+        enemyBullets.push({
+          element: bullet,
+
+          x: x,
+
+          y: y,
+        });
+      }
+
+      /* =========================================
+   تحريك الأعداء
+========================================= */
+
+      function moveEnemies(deltaTime, time) {
+        for (let i = enemies.length - 1; i >= 0; i--) {
+          const enemy = enemies[i];
+
+          enemy.y += enemy.speed * (deltaTime / 16.67);
+
+          /*
+          القائد يتحرك أفقيًا
+        */
+
+          if (enemy.type === "leader" || enemy.type === "final-boss") {
+            enemy.x += Math.sin(time / 500) * 0.8;
+
+            if (enemy.x < 5) {
+              enemy.x = 5;
+            }
+
+            if (enemy.x > game.clientWidth - enemy.size - 5) {
+              enemy.x = game.clientWidth - enemy.size - 5;
+            }
+
+            enemy.element.style.left = enemy.x + "px";
+          }
+
+          enemy.element.style.top = enemy.y + "px";
+
+          /*
+          إطلاق النار
+        */
+
+          if (enemy.canShoot && time - enemy.lastShot > 1400) {
+            enemyShoot(enemy);
+
+            enemy.lastShot = time;
+          }
+
+          /*
+          وصل إلى الأسفل
+        */
+
+          if (enemy.y > game.clientHeight) {
+            enemy.element.remove();
+
+            enemies.splice(i, 1);
+
+            loseLife();
+          }
+        }
+      }
+
+      /* =========================================
+   الاصطدام
+========================================= */
+
+      function isColliding(rect1, rect2) {
+        return !(
+          rect1.right < rect2.left ||
+          rect1.left > rect2.right ||
+          rect1.bottom < rect2.top ||
+          rect1.top > rect2.bottom
+        );
+      }
+
+      /* =========================================
+   الرصاص والأعداء
+========================================= */
+
+      function checkBulletCollisions() {
+        for (let i = bullets.length - 1; i >= 0; i--) {
+          const bullet = bullets[i];
+
+          if (!bullet.element.isConnected) {
+            bullets.splice(i, 1);
+            continue;
+          }
+
+          const bulletRect = bullet.element.getBoundingClientRect();
+
+          for (let j = enemies.length - 1; j >= 0; j--) {
+            const enemy = enemies[j];
+
+            if (!enemy.element.isConnected) {
+              continue;
+            }
+
+            const enemyRect = enemy.element.getBoundingClientRect();
+
+            if (isColliding(bulletRect, enemyRect)) {
+              /*
+                  حذف الرصاصة
+                */
+
+              bullet.element.remove();
+
+              bullets.splice(i, 1);
+
+              /*
+                  تقليل صحة العدو
+                */
+
+              enemy.hp--;
+
+              /*
+                  تأثير الضربة
+                */
+
+              enemy.element.style.transform = "scale(0.82)";
+
+              setTimeout(function () {
+                if (enemy.element.isConnected) {
+                  enemy.element.style.transform = "scale(1)";
+                }
+              }, 70);
+
+              /*
+                  العدو ما زال حيًا
+                */
+
+              if (enemy.hp > 0) {
+                break;
+              }
+
+              /*
+                  انفجار
+                */
+
+              createExplosion(enemy.x, enemy.y, enemy.size);
+
+              /*
+                  النقاط
+                */
+
+              if (enemy.type === "final-boss") {
+                score += 200;
+              } else if (enemy.type === "leader") {
+                score += 100;
+              } else if (enemy.type === "tank") {
+                score += 30;
+              } else if (enemy.type === "shooter") {
+                score += 20;
+              } else if (enemy.type === "green") {
+                score += 15;
+              } else {
+                score += 10;
+              }
+
+              enemy.element.remove();
+
+              enemies.splice(j, 1);
+
+              updateLevel();
+
+              updateInfo();
+
+              /*
+                  إذا قتل القائد النهائي
+                */
+
+              if (enemy.type === "final-boss") {
+                winGame();
+              }
+
+              break;
+            }
+          }
+        }
+      }
+
+      /* =========================================
+   اصطدام رصاص العدو باللاعب
+========================================= */
+
+      function checkEnemyBulletCollisions() {
+        const playerRect = player.getBoundingClientRect();
+
+        for (let i = enemyBullets.length - 1; i >= 0; i--) {
+          const bullet = enemyBullets[i];
+
+          const bulletRect = bullet.element.getBoundingClientRect();
+
+          if (isColliding(playerRect, bulletRect)) {
+            bullet.element.remove();
+
+            enemyBullets.splice(i, 1);
+
+            loseLife();
+          }
+        }
+      }
+
+      /* =========================================
+   اصطدام العدو باللاعب
+========================================= */
+
+      function checkPlayerCollision() {
+        const playerRect = player.getBoundingClientRect();
+
+        for (let i = enemies.length - 1; i >= 0; i--) {
+          const enemy = enemies[i];
+
+          const enemyRect = enemy.element.getBoundingClientRect();
+
+          if (isColliding(playerRect, enemyRect)) {
+            /*
+              القائد لا يختفي بسهولة
+            */
+
+            if (enemy.type === "final-boss") {
+              loseLife();
+
+              enemy.y -= 25;
+
+              continue;
+            }
+
+            createExplosion(enemy.x, enemy.y, enemy.size);
+
+            enemy.element.remove();
+
+            enemies.splice(i, 1);
+
+            loseLife();
+
+            break;
+          }
+        }
+      }
+
+      /* =========================================
+   خسارة حياة
+========================================= */
+
+      function loseLife() {
+        if (!gameRunning) {
+          return;
+        }
+
+        lives--;
+
+        updateInfo();
+
+        player.style.transform = "scale(0.7)";
+
+        setTimeout(function () {
+          player.style.transform = "scale(1)";
+        }, 150);
+
+        if (lives <= 0) {
+          endGame();
+        }
+      }
+
+      /* =========================================
+   الانفجار
+========================================= */
+
+      function createExplosion(x, y, size) {
+        const explosion = document.createElement("div");
+
+        explosion.className = "explosion";
+
+        explosion.style.left = x + "px";
+
+        explosion.style.top = y + "px";
+
+        explosion.style.width = size + "px";
+
+        explosion.style.height = size + "px";
+
+        game.appendChild(explosion);
+
+        setTimeout(function () {
+          if (explosion.isConnected) {
+            explosion.remove();
+          }
+        }, 300);
+      }
+
+      /* =========================================
+   تحديث المستوى
+========================================= */
+
+      function updateLevel() {
+        const oldLevel = level;
+
+        level = Math.floor(score / LEVEL_SCORE) + 1;
+
+        if (level > MAX_LEVEL) {
+          level = MAX_LEVEL;
+        }
+
+        /*
+      إعدادات المرحلة 1
+    */
+
+        if (level === 1) {
+          enemySpeed = 2;
+
+          enemyInterval = 1000;
+        } else if (level === 2) {
+
+        /*
+      المرحلة 2
+    */
+          enemySpeed = 4;
+
+          enemyInterval = 750;
+        } else if (level === 3) {
+
+        /*
+      المرحلة 3
+    */
+          enemySpeed = 2.5;
+
+          enemyInterval = 700;
+        } else if (level === 4) {
+
+        /*
+      المرحلة 4
+    */
+          enemySpeed = 2.5;
+
+          enemyInterval = 600;
+        } else if (level === 5) {
+
+        /*
+      المرحلة 5
+    */
+          enemySpeed = 3.5;
+
+          enemyInterval = 450;
+        }
+
+        updateInfo();
+
+        updateStageName();
+
+        /*
+      تغير المرحلة
+    */
+
+        if (oldLevel !== level) {
+          showStageMessage("🚀 المرحلة " + level);
+
+          /*
+          عند المرحلة 4
+        */
+
+          if (level === 4) {
+            leaderSpawned = false;
+          }
+
+          /*
+          عند المرحلة 5
+        */
+
+          if (level === 5) {
+            finalBossSpawned = false;
+
+            showStageMessage("🔥 المعركة النهائية!");
+          }
+        }
+      }
+
+      /* =========================================
+   الفوز
+========================================= */
+
+      function winGame() {
+        if (!gameRunning) {
+          return;
+        }
+
+        gameRunning = false;
+
+        shooting = false;
+
+        cancelAnimationFrame(animationId);
+
+        /*
+      أفضل نتيجة
+    */
+
+        if (score > best) {
+          best = score;
+
+          localStorage.setItem("shootingBest", best);
+        }
+
+        finalScore.textContent = score;
+
+        bestScore.textContent = best;
+
+        victoryText.textContent = "🏆 فزت! أكملت المراحل الخمس!";
+
+        gameOver.style.display = "block";
+
+        updateInfo();
+      }
+
+      /* =========================================
+   نهاية اللعبة
+========================================= */
+
+      function endGame() {
+        gameRunning = false;
+
+        shooting = false;
+
+        cancelAnimationFrame(animationId);
+
+        /*
+      أفضل نتيجة
+    */
+
+        if (score > best) {
+          best = score;
+
+          localStorage.setItem("shootingBest", best);
+        }
+
+        finalScore.textContent = score;
+
+        bestScore.textContent = best;
+
+        victoryText.textContent = "💀 انتهت اللعبة!";
+
+        gameOver.style.display = "block";
+
+        updateInfo();
+      }
+
+      /* =========================================
+   إيقاف / تشغيل
+========================================= */
+
+      function togglePause() {
+        if (!gameRunning) {
+          return;
+        }
+
+        paused = !paused;
+
+        if (paused) {
+          pauseButton.textContent = "▶️ متابعة";
+        } else {
+          pauseButton.textContent = "⏸️ إيقاف";
+
+          lastTime = performance.now();
+
+          animationId = requestAnimationFrame(gameLoop);
+        }
+      }
+
+      /* =========================================
+   حلقة اللعبة
+========================================= */
+
+      function gameLoop(time) {
+        if (!gameRunning || paused) {
+          return;
+        }
+
+        if (lastTime === 0) {
+          lastTime = time;
+        }
+
+        const deltaTime = Math.min(time - lastTime, 50);
+
+        lastTime = time;
+
+        /*
+      إنشاء الأعداء
+    */
+
+        if (time - lastEnemyTime >= enemyInterval) {
+          createEnemy();
+
+          lastEnemyTime = time;
+        }
+
+        /*
+      إطلاق مستمر
+    */
+
+        if (shooting) {
+          shoot();
+        }
+
+        /*
+      الحركة
+    */
+
+        moveBullets(deltaTime);
+
+        moveEnemyBullets(deltaTime);
+
+        moveEnemies(deltaTime, time);
+
+        /*
+      الاصطدامات
+    */
+
+        checkBulletCollisions();
+
+        checkEnemyBulletCollisions();
+
+        checkPlayerCollision();
+
+        /*
+      الإطار التالي
+    */
+
+        animationId = requestAnimationFrame(gameLoop);
+      }
+
+      /* =========================================
+   لوحة المفاتيح
+========================================= */
+
+      const keys = {};
+
+      document.addEventListener("keydown", function (event) {
+        keys[event.key] = true;
+
+        if (
+          event.key === "ArrowLeft" ||
+          event.key === "ArrowRight" ||
+          event.code === "Space"
+        ) {
+          event.preventDefault();
+        }
+
+        if (event.code === "Space") {
+          shooting = true;
+        }
+
+        if (event.key === "p" || event.key === "P") {
+          togglePause();
+        }
+      });
+
+      document.addEventListener("keyup", function (event) {
+        keys[event.key] = false;
+
+        if (event.code === "Space") {
+          shooting = false;
+        }
+      });
+
+      /* =========================================
+   حركة مستمرة بالكيبورد
+========================================= */
+
+      function keyboardMovement() {
+        if (gameRunning && !paused) {
+          if (keys["ArrowLeft"]) {
+            moveLeft();
+          }
+
+          if (keys["ArrowRight"]) {
+            moveRight();
+          }
+        }
+
+        requestAnimationFrame(keyboardMovement);
+      }
+
+      /* =========================================
+   زر اليسار
+========================================= */
+
+      let leftInterval = null;
+
+      leftButton.addEventListener("pointerdown", function (event) {
+        event.preventDefault();
+
+        moveLeft();
+
+        clearInterval(leftInterval);
+
+        leftInterval = setInterval(moveLeft, 60);
+      });
+
+      function stopLeft() {
+        clearInterval(leftInterval);
+      }
+
+      leftButton.addEventListener("pointerup", stopLeft);
+
+      leftButton.addEventListener("pointerleave", stopLeft);
+
+      leftButton.addEventListener("pointercancel", stopLeft);
+
+      /* =========================================
+   زر اليمين
+========================================= */
+
+      let rightInterval = null;
+
+      rightButton.addEventListener("pointerdown", function (event) {
+        event.preventDefault();
+
+        moveRight();
+
+        clearInterval(rightInterval);
+
+        rightInterval = setInterval(moveRight, 60);
+      });
+
+      function stopRight() {
+        clearInterval(rightInterval);
+      }
+
+      rightButton.addEventListener("pointerup", stopRight);
+
+      rightButton.addEventListener("pointerleave", stopRight);
+
+      rightButton.addEventListener("pointercancel", stopRight);
+
+      /* =========================================
+   زر إطلاق النار
+========================================= */
+
+      shootButton.addEventListener("pointerdown", function (event) {
+        event.preventDefault();
+
+        shooting = true;
+
+        shoot();
+      });
+
+      function stopShooting() {
+        shooting = false;
+      }
+
+      shootButton.addEventListener("pointerup", stopShooting);
+
+      shootButton.addEventListener("pointerleave", stopShooting);
+
+      shootButton.addEventListener("pointercancel", stopShooting);
+
+      /* =========================================
+   إيقاف اللعبة
+========================================= */
+
+      pauseButton.addEventListener("click", function () {
+        togglePause();
+      });
+
+      /* =========================================
+   إعادة اللعب
+========================================= */
+
+      restartButton.addEventListener("click", function () {
+        startGame();
+      });
+
+      /* =========================================
+   بدء اللعبة
+========================================= */
+
+      function startGame() {
+        /*
+      حذف الأعداء
+    */
+
+        enemies.forEach(function (enemy) {
+          if (enemy.element.isConnected) {
+            enemy.element.remove();
+          }
+        });
+
+        /*
+      حذف الرصاص
+    */
+
+        bullets.forEach(function (bullet) {
+          if (bullet.element.isConnected) {
+            bullet.element.remove();
+          }
+        });
+
+        /*
+      حذف رصاص الأعداء
+    */
+
+        enemyBullets.forEach(function (bullet) {
+          if (bullet.element.isConnected) {
+            bullet.element.remove();
+          }
+        });
+
+        /*
+      إعادة المصفوفات
+    */
+
+        enemies = [];
+
+        bullets = [];
+
+        enemyBullets = [];
+
+        /*
+      إعادة المتغيرات
+    */
+
+        score = 0;
+
+        lives = 3;
+
+        level = 1;
+
+        enemySpeed = 2;
+
+        enemyInterval = 1000;
+
+        lastEnemyTime = 0;
+
+        lastTime = 0;
+
+        lastShotTime = 0;
+
+        playerX = (game.clientWidth - player.offsetWidth) / 2;
+
+        gameRunning = true;
+
+        paused = false;
+
+        shooting = false;
+
+        leaderSpawned = false;
+
+        finalBossSpawned = false;
+
+        /*
+      وضع اللاعب
+    */
+
+        player.style.left = playerX + "px";
+
+        /*
+      إخفاء Game Over
+    */
+
+        gameOver.style.display = "none";
+
+        stageMessage.style.display = "none";
+
+        /*
+      زر الإيقاف
+    */
+
+        pauseButton.textContent = "⏸️ إيقاف";
+
+        /*
+      المعلومات
+    */
+
+        updateInfo();
+
+        updateStageName();
+
+        /*
+      تشغيل اللعبة
+    */
+
+        cancelAnimationFrame(animationId);
+
+        animationId = requestAnimationFrame(gameLoop);
+      }
+
+      /* =========================================
+   تشغيل
+========================================= */
+
+      startGame();
+
+      keyboardMovement();
+    </script>
+  </body>
+</html>

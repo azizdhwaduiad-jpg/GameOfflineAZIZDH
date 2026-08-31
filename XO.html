@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>XO - Offline Games</title>
+
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        min-height: 100%;
+      }
+
+      body {
+        min-height: 100vh;
+
+        display: flex;
+        justify-content: center;
+        align-items: center;
+
+        background: #111827;
+        color: white;
+
+        font-family: Arial, sans-serif;
+      }
+
+      /* =========================
+           اللعبة
+        ========================= */
+
+      .game {
+        width: 100%;
+        max-width: 500px;
+
+        text-align: center;
+
+        padding: 20px;
+      }
+
+      /* =========================
+           العنوان
+        ========================= */
+
+      h1 {
+        margin: 0 0 15px;
+
+        font-size: 42px;
+      }
+
+      /* =========================
+           اللاعب الحالي
+        ========================= */
+
+      .players {
+        font-size: 20px;
+
+        margin-bottom: 15px;
+      }
+
+      #turn {
+        font-weight: bold;
+
+        color: #ff4f81;
+      }
+
+      /* =========================
+           لوحة XO
+        ========================= */
+
+      .board {
+        width: 360px;
+        height: 360px;
+
+        max-width: 90vw;
+        max-height: 90vw;
+
+        margin: 20px auto;
+
+        display: grid;
+
+        grid-template-columns: repeat(3, 1fr);
+        grid-template-rows: repeat(3, 1fr);
+
+        gap: 8px;
+
+        padding: 8px;
+
+        background: #374151;
+
+        border-radius: 15px;
+
+        /*
+                مهم جدًا:
+                نجعل اتجاه اللوحة LTR
+                حتى لا يتداخل RTL الخاص باللغة العربية
+                مع ترتيب خانات اللعبة.
+            */
+        direction: ltr;
+      }
+
+      /* =========================
+           الخانات
+        ========================= */
+
+      .cell {
+        width: 100%;
+        height: 100%;
+
+        margin: 0;
+        padding: 0;
+
+        border: none;
+
+        border-radius: 10px;
+
+        background: #1f2937;
+
+        color: white;
+
+        font-size: 65px;
+        font-weight: bold;
+
+        display: flex;
+        justify-content: center;
+        align-items: center;
+
+        cursor: pointer;
+
+        /*
+                منع تحديد النص عند الضغط
+            */
+        user-select: none;
+        -webkit-user-select: none;
+
+        /*
+                منع بعض مشاكل اللمس في الهاتف
+            */
+        touch-action: manipulation;
+
+        /*
+                مهم
+            */
+        position: relative;
+        z-index: 1;
+
+        direction: ltr;
+
+        transition: background 0.2s, transform 0.1s;
+      }
+
+      .cell:hover {
+        background: #273449;
+      }
+
+      .cell:active {
+        transform: scale(0.96);
+
+        background: #344155;
+      }
+
+      /* X */
+
+      .cell.x {
+        color: #ff4f81;
+      }
+
+      /* O */
+
+      .cell.o {
+        color: #ff4f81;
+      }
+
+      /* =========================
+           رسالة اللعبة
+        ========================= */
+
+      #message {
+        min-height: 30px;
+
+        margin: 15px 0;
+
+        font-size: 21px;
+
+        font-weight: bold;
+      }
+
+      /* =========================
+           زر إعادة اللعب
+        ========================= */
+
+      .restart {
+        padding: 12px 25px;
+
+        border: none;
+
+        border-radius: 8px;
+
+        background: #3b82f6;
+
+        color: white;
+
+        font-size: 18px;
+
+        cursor: pointer;
+
+        touch-action: manipulation;
+      }
+
+      .restart:hover {
+        background: #2563eb;
+      }
+
+      .restart:active {
+        transform: scale(0.96);
+      }
+
+      /* =========================
+           العودة
+        ========================= */
+
+      .back {
+        display: block;
+
+        margin-top: 20px;
+
+        color: #9ca3af;
+
+        text-decoration: none;
+      }
+
+      .back:hover {
+        color: white;
+      }
+
+      /* =========================
+           الهاتف
+        ========================= */
+
+      @media (max-width: 450px) {
+        .game {
+          padding: 15px;
+        }
+
+        h1 {
+          font-size: 34px;
+        }
+
+        .players {
+          font-size: 18px;
+        }
+
+        .cell {
+          font-size: 50px;
+        }
+
+        .board {
+          gap: 5px;
+
+          padding: 5px;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="game">
+      <!-- العنوان -->
+
+      <h1>XO ❌⭕</h1>
+
+      <!-- اللاعب الحالي -->
+
+      <div class="players">
+        اللاعب الحالي:
+
+        <span id="turn"> ❌ </span>
+      </div>
+
+      <!-- لوحة اللعبة -->
+
+      <div class="board" id="board"></div>
+
+      <!-- رسالة -->
+
+      <div id="message">دور اللاعب ❌</div>
+
+      <!-- إعادة اللعب -->
+
+      <button class="restart" id="restart" type="button">🔄 إعادة اللعب</button>
+
+      <!-- العودة -->
+
+      <a class="back" href="index.html"> ← العودة إلى الألعاب </a>
+    </div>
+
+    <script>
+      /* =====================================
+           العناصر
+        ===================================== */
+
+      const boardElement = document.getElementById("board");
+
+      const message = document.getElementById("message");
+
+      const turn = document.getElementById("turn");
+
+      const restart = document.getElementById("restart");
+
+      /* =====================================
+           لوحة اللعبة
+
+           0 1 2
+           3 4 5
+           6 7 8
+        ===================================== */
+
+      let board = ["", "", "", "", "", "", "", "", ""];
+
+      /* =====================================
+           اللاعب
+        ===================================== */
+
+      let currentPlayer = "X";
+
+      /* =====================================
+           حالة اللعبة
+        ===================================== */
+
+      let gameOver = false;
+
+      /* =====================================
+           احتمالات الفوز
+        ===================================== */
+
+      const winningCombinations = [
+        /* الصف الأول */
+        [0, 1, 2],
+
+        /* الصف الثاني */
+        [3, 4, 5],
+
+        /* الصف الثالث */
+        [6, 7, 8],
+
+        /* العمود الأول */
+        [0, 3, 6],
+
+        /* العمود الثاني */
+        [1, 4, 7],
+
+        /* العمود الثالث */
+        [2, 5, 8],
+
+        /* قطري */
+        [0, 4, 8],
+
+        [2, 4, 6],
+      ];
+
+      /* =====================================
+           إنشاء الخانات
+        ===================================== */
+
+      function createBoard() {
+        boardElement.innerHTML = "";
+
+        for (let i = 0; i < 9; i++) {
+          const cell = document.createElement("button");
+
+          cell.type = "button";
+
+          cell.className = "cell";
+
+          /*
+                    رقم الخانة
+                */
+
+          cell.dataset.index = i;
+
+          /*
+                    عند الضغط
+                */
+
+          cell.addEventListener("click", function () {
+            play(i);
+          });
+
+          /*
+                    إضافة الخانة
+                */
+
+          boardElement.appendChild(cell);
+        }
+      }
+
+      /* =====================================
+           اللعب
+        ===================================== */
+
+      function play(index) {
+        /*
+                إذا انتهت اللعبة
+            */
+
+        if (gameOver) {
+          return;
+        }
+
+        /*
+                إذا كانت الخانة ممتلئة
+            */
+
+        if (board[index] !== "") {
+          return;
+        }
+
+        /*
+                وضع اللاعب
+            */
+
+        board[index] = currentPlayer;
+
+        /*
+                الحصول على الخانة
+            */
+
+        const cell = boardElement.children[index];
+
+        /*
+                عرض X
+            */
+
+        if (currentPlayer === "X") {
+          cell.textContent = "❌";
+
+          cell.classList.add("x");
+        } else {
+          /*
+                عرض O
+            */
+          cell.textContent = "⭕";
+
+          cell.classList.add("o");
+        }
+
+        /*
+                فحص الفوز
+            */
+
+        if (checkWinner()) {
+          const winner = currentPlayer === "X" ? "❌" : "⭕";
+
+          message.textContent = "🎉 اللاعب " + winner + " فاز!";
+
+          gameOver = true;
+
+          return;
+        }
+
+        /*
+                فحص التعادل
+            */
+
+        if (checkDraw()) {
+          message.textContent = "🤝 تعادل!";
+
+          gameOver = true;
+
+          return;
+        }
+
+        /*
+                تغيير اللاعب
+            */
+
+        if (currentPlayer === "X") {
+          currentPlayer = "O";
+        } else {
+          currentPlayer = "X";
+        }
+
+        /*
+                تحديث الدور
+            */
+
+        updateTurn();
+      }
+
+      /* =====================================
+           فحص الفوز
+        ===================================== */
+
+      function checkWinner() {
+        for (let i = 0; i < winningCombinations.length; i++) {
+          const combination = winningCombinations[i];
+
+          const a = board[combination[0]];
+
+          const b = board[combination[1]];
+
+          const c = board[combination[2]];
+
+          /*
+                    إذا كانت الخانات الثلاث
+                    متساوية وليست فارغة
+                */
+
+          if (a !== "" && a === b && b === c) {
+            return true;
+          }
+        }
+
+        return false;
+      }
+
+      /* =====================================
+           فحص التعادل
+        ===================================== */
+
+      function checkDraw() {
+        for (let i = 0; i < board.length; i++) {
+          if (board[i] === "") {
+            return false;
+          }
+        }
+
+        return true;
+      }
+
+      /* =====================================
+           تحديث اللاعب
+        ===================================== */
+
+      function updateTurn() {
+        if (currentPlayer === "X") {
+          turn.textContent = "❌";
+
+          message.textContent = "دور اللاعب ❌";
+        } else {
+          turn.textContent = "⭕";
+
+          message.textContent = "دور اللاعب ⭕";
+        }
+      }
+
+      /* =====================================
+           إعادة اللعبة
+        ===================================== */
+
+      function restartGame() {
+        /*
+                إعادة اللوحة
+            */
+
+        board = ["", "", "", "", "", "", "", "", ""];
+
+        /*
+                اللاعب الأول
+            */
+
+        currentPlayer = "X";
+
+        /*
+                اللعبة لم تنته
+            */
+
+        gameOver = false;
+
+        /*
+                إعادة إنشاء الخانات
+            */
+
+        createBoard();
+
+        /*
+                تحديث الدور
+            */
+
+        updateTurn();
+      }
+
+      /* =====================================
+           زر إعادة اللعب
+        ===================================== */
+
+      restart.addEventListener("click", restartGame);
+
+      /* =====================================
+           تشغيل اللعبة
+        ===================================== */
+
+      createBoard();
+    </script>
+  </body>
+</html>

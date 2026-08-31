@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Dodge - Offline Games</title>
+
+    <style>
+      * {
+        box-sizing: border-box;
+        user-select: none;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+
+        background: #0f172a;
+        color: white;
+
+        font-family: Arial, sans-serif;
+
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
+
+      .container {
+        width: 100%;
+        max-width: 760px;
+
+        padding: 20px;
+
+        text-align: center;
+      }
+
+      h1 {
+        margin: 0 0 12px;
+        font-size: 36px;
+      }
+
+      .info {
+        display: flex;
+        justify-content: center;
+
+        gap: 10px;
+
+        margin-bottom: 12px;
+
+        flex-wrap: wrap;
+      }
+
+      .info-box {
+        min-width: 110px;
+
+        background: #1e293b;
+
+        padding: 8px 15px;
+
+        border-radius: 9px;
+
+        font-size: 14px;
+      }
+
+      .info-box span {
+        display: block;
+
+        margin-top: 4px;
+
+        color: #38bdf8;
+
+        font-size: 20px;
+
+        font-weight: bold;
+      }
+
+      .game-wrapper {
+        display: flex;
+        justify-content: center;
+      }
+
+      canvas {
+        display: block;
+
+        width: 500px;
+        height: 420px;
+
+        max-width: 100%;
+
+        background: #020617;
+
+        border: 4px solid #334155;
+
+        border-radius: 12px;
+
+        touch-action: none;
+      }
+
+      .controls {
+        margin-top: 12px;
+
+        color: #cbd5e1;
+
+        font-size: 14px;
+
+        line-height: 1.8;
+      }
+
+      .buttons {
+        display: flex;
+
+        justify-content: center;
+
+        gap: 10px;
+
+        margin-top: 15px;
+
+        flex-wrap: wrap;
+      }
+
+      button,
+      .back {
+        border: none;
+
+        padding: 11px 20px;
+
+        border-radius: 9px;
+
+        color: white;
+
+        font-size: 16px;
+
+        cursor: pointer;
+
+        text-decoration: none;
+      }
+
+      #restart {
+        background: #2563eb;
+      }
+
+      .back {
+        background: #475569;
+      }
+
+      button:hover,
+      .back:hover {
+        opacity: 0.85;
+      }
+
+      #message {
+        display: none;
+
+        margin: 15px auto 0;
+
+        padding: 14px;
+
+        max-width: 500px;
+
+        background: #1e293b;
+
+        border: 2px solid #22c55e;
+
+        border-radius: 12px;
+      }
+
+      #message h2 {
+        margin: 0 0 7px;
+
+        color: #4ade80;
+      }
+
+      #message p {
+        margin: 5px;
+
+        color: #cbd5e1;
+      }
+
+      @media (max-width: 600px) {
+        .container {
+          padding: 10px;
+        }
+
+        h1 {
+          font-size: 29px;
+        }
+
+        canvas {
+          width: 100%;
+          height: auto;
+
+          aspect-ratio: 4 / 3;
+
+          border-width: 3px;
+        }
+
+        .info-box {
+          min-width: 85px;
+
+          font-size: 12px;
+
+          padding: 7px 10px;
+        }
+
+        .info-box span {
+          font-size: 18px;
+        }
+
+        .controls {
+          font-size: 12px;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="container">
+      <h1>🚧 Dodge</h1>
+
+      <div class="info">
+        <div class="info-box">
+          النقاط
+
+          <span id="score">0</span>
+        </div>
+
+        <div class="info-box">
+          السرعة
+
+          <span id="speed">1</span>
+        </div>
+
+        <div class="info-box">
+          الأفضل
+
+          <span id="best">0</span>
+        </div>
+      </div>
+
+      <div class="game-wrapper">
+        <canvas id="game" width="700" height="525"></canvas>
+      </div>
+
+      <div class="controls">
+        ⌨️ استخدم ← → أو A / D للتحرك
+
+        <br />
+
+        📱 على الهاتف اسحب إصبعك يمينًا ويسارًا
+
+        <br />
+
+        🚧 تجنب جميع العقبات!
+      </div>
+
+      <div class="buttons">
+        <button id="restart">🔄 لعبة جديدة</button>
+
+        <a href="index.html" class="back"> ← العودة إلى الألعاب </a>
+      </div>
+
+      <div id="message">
+        <h2 id="messageTitle">💥 انتهت اللعبة</h2>
+
+        <p id="messageText">حاول مرة أخرى!</p>
+      </div>
+    </div>
+
+    <script>
+      /* =========================================
+   إعدادات اللعبة
+========================================= */
+
+      const canvas = document.getElementById("game");
+
+      const ctx = canvas.getContext("2d");
+
+      const WIDTH = canvas.width;
+
+      const HEIGHT = canvas.height;
+
+      /* =========================================
+   عناصر الصفحة
+========================================= */
+
+      const scoreElement = document.getElementById("score");
+
+      const speedElement = document.getElementById("speed");
+
+      const bestElement = document.getElementById("best");
+
+      const restartButton = document.getElementById("restart");
+
+      const message = document.getElementById("message");
+
+      const messageTitle = document.getElementById("messageTitle");
+
+      const messageText = document.getElementById("messageText");
+
+      /* =========================================
+   أفضل نتيجة
+========================================= */
+
+      let best = Number(localStorage.getItem("dodgeBest")) || 0;
+
+      bestElement.textContent = best;
+
+      /* =========================================
+   اللاعب
+========================================= */
+
+      const player = {
+        width: 55,
+
+        height: 55,
+
+        x: WIDTH / 2 - 27.5,
+
+        y: HEIGHT - 80,
+
+        speed: 7,
+      };
+
+      /* =========================================
+   العقبات
+========================================= */
+
+      let obstacles = [];
+
+      /* =========================================
+   حالة اللعبة
+========================================= */
+
+      let score = 0;
+
+      let gameSpeed = 3;
+
+      let spawnTimer = 0;
+
+      let gameRunning = false;
+
+      let animationId = null;
+
+      /* =========================================
+   التحكم
+========================================= */
+
+      let leftPressed = false;
+
+      let rightPressed = false;
+
+      /* =========================================
+   اللمس
+========================================= */
+
+      let touchStartX = 0;
+
+      /* =========================================
+   إنشاء عقبة
+========================================= */
+
+      function createObstacle() {
+        const width = 40 + Math.random() * 45;
+
+        const height = 30 + Math.random() * 35;
+
+        const x = Math.random() * (WIDTH - width);
+
+        obstacles.push({
+          x: x,
+
+          y: -height,
+
+          width: width,
+
+          height: height,
+
+          speed: gameSpeed + Math.random() * 2,
+        });
+      }
+
+      /* =========================================
+   رسم الخلفية
+========================================= */
+
+      function drawBackground() {
+        ctx.fillStyle = "#020617";
+
+        ctx.fillRect(0, 0, WIDTH, HEIGHT);
+
+        /*
+       خطوط الطريق
+    */
+
+        ctx.fillStyle = "#1e293b";
+
+        for (let y = 0; y < HEIGHT; y += 55) {
+          ctx.fillRect(20, y, 5, 25);
+
+          ctx.fillRect(WIDTH - 25, y, 5, 25);
+        }
+
+        /*
+       نجوم صغيرة
+    */
+
+        ctx.fillStyle = "#334155";
+
+        for (let i = 0; i < 40; i++) {
+          const x = (i * 157) % WIDTH;
+
+          const y = (i * 83) % HEIGHT;
+
+          ctx.fillRect(x, y, 2, 2);
+        }
+      }
+
+      /* =========================================
+   رسم اللاعب
+========================================= */
+
+      function drawPlayer() {
+        /*
+       جسم السيارة
+    */
+
+        ctx.fillStyle = "#38bdf8";
+
+        ctx.beginPath();
+
+        ctx.roundRect(player.x, player.y, player.width, player.height, 10);
+
+        ctx.fill();
+
+        /*
+       الزجاج
+    */
+
+        ctx.fillStyle = "#0f172a";
+
+        ctx.fillRect(player.x + 10, player.y + 8, player.width - 20, 17);
+
+        /*
+       الأضواء
+    */
+
+        ctx.fillStyle = "#facc15";
+
+        ctx.fillRect(player.x + 7, player.y + 35, 10, 7);
+
+        ctx.fillRect(player.x + player.width - 17, player.y + 35, 10, 7);
+      }
+
+      /* =========================================
+   رسم العقبات
+========================================= */
+
+      function drawObstacles() {
+        obstacles.forEach(function (obstacle) {
+          ctx.fillStyle = "#ef4444";
+
+          ctx.beginPath();
+
+          ctx.roundRect(
+            obstacle.x,
+            obstacle.y,
+            obstacle.width,
+            obstacle.height,
+            7
+          );
+
+          ctx.fill();
+
+          /*
+               علامة الخطر
+            */
+
+          ctx.fillStyle = "#facc15";
+
+          ctx.font = "bold 20px Arial";
+
+          ctx.textAlign = "center";
+
+          ctx.textBaseline = "middle";
+
+          ctx.fillText(
+            "!",
+            obstacle.x + obstacle.width / 2,
+            obstacle.y + obstacle.height / 2
+          );
+        });
+      }
+
+      /* =========================================
+   رسم كل شيء
+========================================= */
+
+      function draw() {
+        drawBackground();
+
+        drawObstacles();
+
+        drawPlayer();
+      }
+
+      /* =========================================
+   تحريك اللاعب
+========================================= */
+
+      function updatePlayer() {
+        if (leftPressed) {
+          player.x -= player.speed;
+        }
+
+        if (rightPressed) {
+          player.x += player.speed;
+        }
+
+        /*
+       منع خروج اللاعب
+    */
+
+        if (player.x < 0) {
+          player.x = 0;
+        }
+
+        if (player.x + player.width > WIDTH) {
+          player.x = WIDTH - player.width;
+        }
+      }
+
+      /* =========================================
+   تحريك العقبات
+========================================= */
+
+      function updateObstacles() {
+        for (let i = obstacles.length - 1; i >= 0; i--) {
+          const obstacle = obstacles[i];
+
+          obstacle.y += obstacle.speed;
+
+          /*
+           حذف العقبة بعد خروجها
+        */
+
+          if (obstacle.y > HEIGHT) {
+            obstacles.splice(i, 1);
+
+            score++;
+
+            updateScore();
+          }
+        }
+      }
+
+      /* =========================================
+   كشف التصادم
+========================================= */
+
+      function checkCollision() {
+        for (const obstacle of obstacles) {
+          if (
+            player.x < obstacle.x + obstacle.width &&
+            player.x + player.width > obstacle.x &&
+            player.y < obstacle.y + obstacle.height &&
+            player.y + player.height > obstacle.y
+          ) {
+            gameOver();
+
+            return;
+          }
+        }
+      }
+
+      /* =========================================
+   تحديث السرعة
+========================================= */
+
+      function updateDifficulty() {
+        /*
+       كل 10 نقاط
+       تزيد السرعة
+    */
+
+        gameSpeed = 3 + Math.floor(score / 10) * 0.7;
+
+        speedElement.textContent = 1 + Math.floor(score / 10);
+
+        obstacles.forEach(function (obstacle) {
+          obstacle.speed = Math.max(obstacle.speed, gameSpeed);
+        });
+      }
+
+      /* =========================================
+   تحديث النقاط
+========================================= */
+
+      function updateScore() {
+        scoreElement.textContent = score;
+
+        if (score > best) {
+          best = score;
+
+          bestElement.textContent = best;
+
+          localStorage.setItem("dodgeBest", best);
+        }
+
+        updateDifficulty();
+      }
+
+      /* =========================================
+   الحلقة الرئيسية
+========================================= */
+
+      function gameLoop() {
+        if (!gameRunning) {
+          return;
+        }
+
+        updatePlayer();
+
+        updateObstacles();
+
+        /*
+       إنشاء عقبات جديدة
+    */
+
+        spawnTimer++;
+
+        const spawnDelay = Math.max(28, 65 - Math.floor(score / 5) * 3);
+
+        if (spawnTimer >= spawnDelay) {
+          createObstacle();
+
+          spawnTimer = 0;
+        }
+
+        checkCollision();
+
+        draw();
+
+        animationId = requestAnimationFrame(gameLoop);
+      }
+
+      /* =========================================
+   نهاية اللعبة
+========================================= */
+
+      function gameOver() {
+        if (!gameRunning) {
+          return;
+        }
+
+        gameRunning = false;
+
+        cancelAnimationFrame(animationId);
+
+        messageTitle.textContent = "💥 انتهت اللعبة";
+
+        messageText.textContent = "لقد حصلت على " + score + " نقطة!";
+
+        message.style.display = "block";
+      }
+
+      /* =========================================
+   بدء اللعبة
+========================================= */
+
+      function startGame() {
+        cancelAnimationFrame(animationId);
+
+        score = 0;
+
+        gameSpeed = 3;
+
+        spawnTimer = 0;
+
+        obstacles = [];
+
+        gameRunning = true;
+
+        scoreElement.textContent = "0";
+
+        speedElement.textContent = "1";
+
+        message.style.display = "none";
+
+        player.x = WIDTH / 2 - player.width / 2;
+
+        draw();
+
+        animationId = requestAnimationFrame(gameLoop);
+      }
+
+      /* =========================================
+   لوحة المفاتيح
+========================================= */
+
+      document.addEventListener("keydown", function (event) {
+        if (event.key === "ArrowLeft" || event.key.toLowerCase() === "a") {
+          leftPressed = true;
+
+          event.preventDefault();
+        }
+
+        if (event.key === "ArrowRight" || event.key.toLowerCase() === "d") {
+          rightPressed = true;
+
+          event.preventDefault();
+        }
+      });
+
+      document.addEventListener("keyup", function (event) {
+        if (event.key === "ArrowLeft" || event.key.toLowerCase() === "a") {
+          leftPressed = false;
+        }
+
+        if (event.key === "ArrowRight" || event.key.toLowerCase() === "d") {
+          rightPressed = false;
+        }
+      });
+
+      /* =========================================
+   تحكم اللمس
+========================================= */
+
+      canvas.addEventListener(
+        "touchstart",
+        function (event) {
+          const touch = event.touches[0];
+
+          touchStartX = touch.clientX;
+        },
+        {
+          passive: true,
+        }
+      );
+
+      canvas.addEventListener(
+        "touchmove",
+        function (event) {
+          event.preventDefault();
+
+          const touch = event.touches[0];
+
+          const rect = canvas.getBoundingClientRect();
+
+          const scaleX = WIDTH / rect.width;
+
+          const touchX = (touch.clientX - rect.left) * scaleX;
+
+          player.x = touchX - player.width / 2;
+
+          if (player.x < 0) {
+            player.x = 0;
+          }
+
+          if (player.x + player.width > WIDTH) {
+            player.x = WIDTH - player.width;
+          }
+        },
+        {
+          passive: false,
+        }
+      );
+
+      /* =========================================
+   إعادة اللعبة
+========================================= */
+
+      restartButton.addEventListener("click", function () {
+        startGame();
+      });
+
+      /* =========================================
+   تشغيل اللعبة
+========================================= */
+
+      startGame();
+    </script>
+  </body>
+</html>

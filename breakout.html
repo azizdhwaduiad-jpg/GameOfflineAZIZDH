@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Breakout - Offline Games</title>
+
+    <style>
+      * {
+        box-sizing: border-box;
+        user-select: none;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: #0f172a;
+        color: white;
+        font-family: Arial, sans-serif;
+
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
+
+      .container {
+        width: 100%;
+        max-width: 850px;
+        padding: 15px;
+        text-align: center;
+      }
+
+      h1 {
+        margin: 0 0 15px;
+        font-size: 36px;
+      }
+
+      .info {
+        display: flex;
+        justify-content: center;
+        gap: 15px;
+        margin-bottom: 15px;
+      }
+
+      .info-box {
+        min-width: 110px;
+        background: #1e293b;
+        border-radius: 10px;
+        padding: 10px;
+        font-size: 16px;
+      }
+
+      .info-box span {
+        display: block;
+        margin-top: 5px;
+        color: #38bdf8;
+        font-size: 22px;
+        font-weight: bold;
+      }
+
+      #game {
+        display: block;
+
+        width: 100%;
+        max-width: 670px;
+
+        height: auto;
+
+        margin: auto;
+
+        background: #020617;
+
+        border: 4px solid #334155;
+
+        border-radius: 12px;
+
+        touch-action: none;
+      }
+
+      .controls {
+        margin-top: 12px;
+        color: #cbd5e1;
+        font-size: 15px;
+      }
+
+      .buttons {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 10px;
+        margin-top: 18px;
+        flex-wrap: wrap;
+      }
+
+      button,
+      .back {
+        border: none;
+        padding: 11px 20px;
+        border-radius: 9px;
+
+        color: white;
+
+        font-size: 16px;
+
+        cursor: pointer;
+
+        text-decoration: none;
+      }
+
+      #restart {
+        background: #2563eb;
+      }
+
+      .back {
+        background: #475569;
+      }
+
+      button:hover,
+      .back:hover {
+        opacity: 0.85;
+      }
+
+      #message {
+        display: none;
+
+        margin: 15px auto 0;
+
+        max-width: 500px;
+
+        padding: 15px;
+
+        background: #1e293b;
+
+        border: 2px solid #22c55e;
+
+        border-radius: 12px;
+      }
+
+      #message h2 {
+        margin: 0 0 8px;
+        color: #4ade80;
+      }
+
+      #message p {
+        margin: 5px;
+      }
+
+      @media (max-width: 600px) {
+        .container {
+          padding: 10px;
+        }
+
+        h1 {
+          font-size: 29px;
+        }
+
+        .info {
+          gap: 7px;
+        }
+
+        .info-box {
+          min-width: 90px;
+          padding: 8px 5px;
+          font-size: 14px;
+        }
+
+        .info-box span {
+          font-size: 19px;
+        }
+
+        .controls {
+          font-size: 13px;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="container">
+      <h1>🧱 Breakout</h1>
+
+      <div class="info">
+        <div class="info-box">
+          النقاط
+
+          <span id="score"> 0 </span>
+        </div>
+
+        <div class="info-box">
+          المحاولات
+
+          <span id="lives"> 3 </span>
+        </div>
+
+        <div class="info-box">
+          الطوب
+
+          <span id="bricks"> 24 </span>
+        </div>
+      </div>
+
+      <canvas id="game" width="800" height="500"></canvas>
+
+      <div class="controls">
+        ⌨️ استخدم
+        <strong>← →</strong>
+        أو
+        <strong>A D</strong>
+        لتحريك المضرب
+
+        <br />
+
+        📱 يمكنك أيضًا تحريك المضرب بالماوس أو لمس الشاشة
+      </div>
+
+      <div class="buttons">
+        <button id="restart" type="button">🔄 إعادة اللعب</button>
+
+        <a href="index.html" class="back"> ← العودة إلى الألعاب </a>
+      </div>
+
+      <div id="message">
+        <h2 id="messageTitle">🎉 مبروك!</h2>
+
+        <p id="messageText">انتهت اللعبة</p>
+      </div>
+    </div>
+
+    <script>
+      /* =========================================
+   Canvas
+========================================= */
+
+      const canvas = document.getElementById("game");
+
+      const ctx = canvas.getContext("2d");
+
+      /* =========================================
+   عناصر الصفحة
+========================================= */
+
+      const scoreElement = document.getElementById("score");
+
+      const livesElement = document.getElementById("lives");
+
+      const bricksElement = document.getElementById("bricks");
+
+      const restartButton = document.getElementById("restart");
+
+      const message = document.getElementById("message");
+
+      const messageTitle = document.getElementById("messageTitle");
+
+      const messageText = document.getElementById("messageText");
+
+      /* =========================================
+   إعدادات المضرب
+========================================= */
+
+      const paddle = {
+        width: 120,
+
+        height: 15,
+
+        x: 0,
+
+        y: canvas.height - 35,
+
+        speed: 8,
+      };
+
+      /* =========================================
+   إعدادات الكرة
+========================================= */
+
+      const ball = {
+        x: 0,
+
+        y: 0,
+
+        radius: 9,
+
+        speedX: 4,
+
+        speedY: -4,
+      };
+
+      /* =========================================
+   الطوب
+========================================= */
+
+      const brickRows = 4;
+
+      const brickColumns = 6;
+
+      const brickWidth = 115;
+
+      const brickHeight = 25;
+
+      const brickPadding = 10;
+
+      const brickTop = 50;
+
+      const brickLeft = 15;
+
+      let bricks = [];
+
+      /* =========================================
+   حالة اللعبة
+========================================= */
+
+      let score = 0;
+
+      let lives = 3;
+
+      let remainingBricks = 0;
+
+      let gameRunning = true;
+
+      let keys = {};
+
+      /* =========================================
+   إنشاء الطوب
+========================================= */
+
+      function createBricks() {
+        bricks = [];
+
+        for (let row = 0; row < brickRows; row++) {
+          for (let column = 0; column < brickColumns; column++) {
+            bricks.push({
+              x: brickLeft + column * (brickWidth + brickPadding),
+
+              y: brickTop + row * (brickHeight + brickPadding),
+
+              width: brickWidth,
+
+              height: brickHeight,
+
+              visible: true,
+            });
+          }
+        }
+
+        remainingBricks = bricks.length;
+      }
+
+      /* =========================================
+   إعادة الكرة
+========================================= */
+
+      function resetBall() {
+        ball.x = canvas.width / 2;
+
+        ball.y = canvas.height - 70;
+
+        ball.speedX = Math.random() > 0.5 ? 4 : -4;
+
+        ball.speedY = -4;
+      }
+
+      /* =========================================
+   إعادة المضرب
+========================================= */
+
+      function resetPaddle() {
+        paddle.x = canvas.width / 2 - paddle.width / 2;
+      }
+
+      /* =========================================
+   رسم الخلفية
+========================================= */
+
+      function drawBackground() {
+        ctx.fillStyle = "#020617";
+
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+      }
+
+      /* =========================================
+   رسم المضرب
+========================================= */
+
+      function drawPaddle() {
+        ctx.fillStyle = "#38bdf8";
+
+        ctx.fillRect(
+          paddle.x,
+
+          paddle.y,
+
+          paddle.width,
+
+          paddle.height
+        );
+      }
+
+      /* =========================================
+   رسم الكرة
+========================================= */
+
+      function drawBall() {
+        ctx.beginPath();
+
+        ctx.arc(
+          ball.x,
+
+          ball.y,
+
+          ball.radius,
+
+          0,
+
+          Math.PI * 2
+        );
+
+        ctx.fillStyle = "#ffffff";
+
+        ctx.fill();
+
+        ctx.closePath();
+      }
+
+      /* =========================================
+   رسم الطوب
+========================================= */
+
+      function drawBricks() {
+        bricks.forEach(function (brick) {
+          if (!brick.visible) {
+            return;
+          }
+
+          ctx.fillStyle = "#f97316";
+
+          ctx.fillRect(
+            brick.x,
+
+            brick.y,
+
+            brick.width,
+
+            brick.height
+          );
+
+          ctx.strokeStyle = "#fed7aa";
+
+          ctx.lineWidth = 2;
+
+          ctx.strokeRect(
+            brick.x,
+
+            brick.y,
+
+            brick.width,
+
+            brick.height
+          );
+        });
+      }
+
+      /* =========================================
+   رسم اللعبة
+========================================= */
+
+      function drawGame() {
+        drawBackground();
+
+        drawBricks();
+
+        drawPaddle();
+
+        drawBall();
+      }
+
+      /* =========================================
+   تحريك المضرب
+========================================= */
+
+      function movePaddle() {
+        if (keys["arrowleft"] || keys["a"]) {
+          paddle.x -= paddle.speed;
+        }
+
+        if (keys["arrowright"] || keys["d"]) {
+          paddle.x += paddle.speed;
+        }
+
+        if (paddle.x < 0) {
+          paddle.x = 0;
+        }
+
+        if (paddle.x + paddle.width > canvas.width) {
+          paddle.x = canvas.width - paddle.width;
+        }
+      }
+
+      /* =========================================
+   تحريك الكرة
+========================================= */
+
+      function moveBall() {
+        ball.x += ball.speedX;
+
+        ball.y += ball.speedY;
+
+        /* الجدار الأيسر */
+
+        if (ball.x - ball.radius <= 0) {
+          ball.x = ball.radius;
+
+          ball.speedX *= -1;
+        }
+
+        /* الجدار الأيمن */
+
+        if (ball.x + ball.radius >= canvas.width) {
+          ball.x = canvas.width - ball.radius;
+
+          ball.speedX *= -1;
+        }
+
+        /* الجدار العلوي */
+
+        if (ball.y - ball.radius <= 0) {
+          ball.y = ball.radius;
+
+          ball.speedY *= -1;
+        }
+
+        /* اصطدام الكرة بالمضرب */
+
+        if (
+          ball.y + ball.radius >= paddle.y &&
+          ball.y - ball.radius <= paddle.y + paddle.height &&
+          ball.x >= paddle.x &&
+          ball.x <= paddle.x + paddle.width &&
+          ball.speedY > 0
+        ) {
+          ball.y = paddle.y - ball.radius;
+
+          ball.speedY = -Math.abs(ball.speedY);
+
+          /*
+           تحديد زاوية الكرة
+           حسب مكان الاصطدام
+        */
+
+          const hitPosition =
+            (ball.x - (paddle.x + paddle.width / 2)) / (paddle.width / 2);
+
+          ball.speedX = hitPosition * 6;
+
+          /*
+           منع السرعة من أن تصبح صغيرة جدًا
+        */
+
+          if (Math.abs(ball.speedX) < 1) {
+            ball.speedX = ball.speedX >= 0 ? 1 : -1;
+          }
+        }
+
+        /* اصطدام الطوب */
+
+        checkBrickCollision();
+
+        /* الكرة سقطت */
+
+        if (ball.y - ball.radius > canvas.height) {
+          loseLife();
+        }
+      }
+
+      /* =========================================
+   اصطدام الطوب
+========================================= */
+
+      function checkBrickCollision() {
+        for (let i = 0; i < bricks.length; i++) {
+          const brick = bricks[i];
+
+          if (!brick.visible) {
+            continue;
+          }
+
+          if (
+            ball.x + ball.radius > brick.x &&
+            ball.x - ball.radius < brick.x + brick.width &&
+            ball.y + ball.radius > brick.y &&
+            ball.y - ball.radius < brick.y + brick.height
+          ) {
+            brick.visible = false;
+
+            remainingBricks--;
+
+            score += 10;
+
+            scoreElement.textContent = score;
+
+            bricksElement.textContent = remainingBricks;
+
+            /*
+               تحديد اتجاه ارتداد الكرة
+            */
+
+            const overlapLeft = ball.x + ball.radius - brick.x;
+
+            const overlapRight = brick.x + brick.width - (ball.x - ball.radius);
+
+            const overlapTop = ball.y + ball.radius - brick.y;
+
+            const overlapBottom =
+              brick.y + brick.height - (ball.y - ball.radius);
+
+            const minHorizontal = Math.min(overlapLeft, overlapRight);
+
+            const minVertical = Math.min(overlapTop, overlapBottom);
+
+            if (minHorizontal < minVertical) {
+              ball.speedX *= -1;
+            } else {
+              ball.speedY *= -1;
+            }
+
+            /*
+               زيادة السرعة قليلًا
+            */
+
+            ball.speedX *= 1.01;
+
+            ball.speedY *= 1.01;
+
+            /*
+               فوز
+            */
+
+            if (remainingBricks === 0) {
+              winGame();
+            }
+
+            break;
+          }
+        }
+      }
+
+      /* =========================================
+   خسارة محاولة
+========================================= */
+
+      function loseLife() {
+        lives--;
+
+        livesElement.textContent = lives;
+
+        if (lives <= 0) {
+          gameOver();
+
+          return;
+        }
+
+        resetPaddle();
+
+        resetBall();
+      }
+
+      /* =========================================
+   الفوز
+========================================= */
+
+      function winGame() {
+        gameRunning = false;
+
+        messageTitle.textContent = "🎉 مبروك!";
+
+        messageText.textContent = "لقد حطمت جميع الطوب 🏆";
+
+        message.style.display = "block";
+      }
+
+      /* =========================================
+   الخسارة
+========================================= */
+
+      function gameOver() {
+        gameRunning = false;
+
+        messageTitle.textContent = "😢 انتهت اللعبة";
+
+        messageText.textContent = "لقد انتهت جميع المحاولات. حاول مرة أخرى!";
+
+        message.style.display = "block";
+      }
+
+      /* =========================================
+   إعادة اللعبة
+========================================= */
+
+      function restartGame() {
+        score = 0;
+
+        lives = 3;
+
+        gameRunning = true;
+
+        scoreElement.textContent = "0";
+
+        livesElement.textContent = "3";
+
+        message.style.display = "none";
+
+        createBricks();
+
+        bricksElement.textContent = remainingBricks;
+
+        resetPaddle();
+
+        resetBall();
+      }
+
+      /* =========================================
+   لوحة المفاتيح
+========================================= */
+
+      document.addEventListener("keydown", function (event) {
+        keys[event.key.toLowerCase()] = true;
+
+        if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+          event.preventDefault();
+        }
+      });
+
+      document.addEventListener("keyup", function (event) {
+        keys[event.key.toLowerCase()] = false;
+      });
+
+      /* =========================================
+   تحريك المضرب بالماوس
+========================================= */
+
+      canvas.addEventListener("mousemove", function (event) {
+        const rect = canvas.getBoundingClientRect();
+
+        const scaleX = canvas.width / rect.width;
+
+        const mouseX = (event.clientX - rect.left) * scaleX;
+
+        paddle.x = mouseX - paddle.width / 2;
+
+        if (paddle.x < 0) {
+          paddle.x = 0;
+        }
+
+        if (paddle.x + paddle.width > canvas.width) {
+          paddle.x = canvas.width - paddle.width;
+        }
+      });
+
+      /* =========================================
+   تحريك المضرب باللمس
+========================================= */
+
+      canvas.addEventListener(
+        "touchmove",
+        function (event) {
+          event.preventDefault();
+
+          const rect = canvas.getBoundingClientRect();
+
+          const scaleX = canvas.width / rect.width;
+
+          const touchX = (event.touches[0].clientX - rect.left) * scaleX;
+
+          paddle.x = touchX - paddle.width / 2;
+
+          if (paddle.x < 0) {
+            paddle.x = 0;
+          }
+
+          if (paddle.x + paddle.width > canvas.width) {
+            paddle.x = canvas.width - paddle.width;
+          }
+        },
+        {
+          passive: false,
+        }
+      );
+
+      /* =========================================
+   زر إعادة اللعب
+========================================= */
+
+      restartButton.addEventListener("click", function () {
+        restartGame();
+      });
+
+      /* =========================================
+   حلقة اللعبة
+========================================= */
+
+      function gameLoop() {
+        if (gameRunning) {
+          movePaddle();
+
+          moveBall();
+        }
+
+        drawGame();
+
+        requestAnimationFrame(gameLoop);
+      }
+
+      /* =========================================
+   تشغيل اللعبة
+========================================= */
+
+      restartGame();
+
+      gameLoop();
+    </script>
+  </body>
+</html>

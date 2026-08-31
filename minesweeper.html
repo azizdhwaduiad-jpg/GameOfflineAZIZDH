@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Minesweeper - Offline Games</title>
+
+    <style>
+      * {
+        box-sizing: border-box;
+        user-select: none;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+
+        background: #0f172a;
+        color: white;
+
+        font-family: Arial, sans-serif;
+
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
+
+      .container {
+        width: 100%;
+        max-width: 650px;
+
+        padding: 20px;
+
+        text-align: center;
+      }
+
+      h1 {
+        margin: 0 0 15px;
+        font-size: 34px;
+      }
+
+      .info {
+        display: flex;
+        justify-content: center;
+        gap: 12px;
+
+        margin-bottom: 15px;
+      }
+
+      .info-box {
+        min-width: 110px;
+
+        background: #1e293b;
+
+        padding: 9px 15px;
+
+        border-radius: 10px;
+
+        font-size: 15px;
+      }
+
+      .info-box span {
+        display: block;
+
+        margin-top: 4px;
+
+        color: #38bdf8;
+
+        font-size: 21px;
+
+        font-weight: bold;
+      }
+
+      .board {
+        width: fit-content;
+
+        margin: auto;
+
+        padding: 8px;
+
+        background: #475569;
+
+        border: 4px solid #334155;
+
+        border-radius: 10px;
+
+        display: grid;
+
+        grid-template-columns: repeat(10, 42px);
+
+        grid-template-rows: repeat(10, 42px);
+
+        gap: 2px;
+      }
+
+      .cell {
+        width: 42px;
+        height: 42px;
+
+        background: #64748b;
+
+        border: 3px outset #94a3b8;
+
+        display: flex;
+
+        justify-content: center;
+        align-items: center;
+
+        font-size: 20px;
+
+        font-weight: bold;
+
+        cursor: pointer;
+      }
+
+      .cell:hover {
+        background: #718096;
+      }
+
+      .cell.revealed {
+        background: #cbd5e1;
+
+        border: 1px solid #94a3b8;
+
+        cursor: default;
+      }
+
+      .cell.mine {
+        background: #ef4444;
+      }
+
+      .cell.flag {
+        color: #ef4444;
+      }
+
+      .number-1 {
+        color: #2563eb;
+      }
+
+      .number-2 {
+        color: #16a34a;
+      }
+
+      .number-3 {
+        color: #dc2626;
+      }
+
+      .number-4 {
+        color: #7c3aed;
+      }
+
+      .number-5 {
+        color: #b45309;
+      }
+
+      .number-6 {
+        color: #0891b2;
+      }
+
+      .number-7 {
+        color: #111827;
+      }
+
+      .number-8 {
+        color: #475569;
+      }
+
+      .controls {
+        margin-top: 15px;
+
+        color: #cbd5e1;
+
+        font-size: 14px;
+
+        line-height: 1.8;
+      }
+
+      .buttons {
+        display: flex;
+
+        justify-content: center;
+
+        gap: 10px;
+
+        margin-top: 17px;
+
+        flex-wrap: wrap;
+      }
+
+      button,
+      .back {
+        border: none;
+
+        padding: 11px 20px;
+
+        border-radius: 9px;
+
+        color: white;
+
+        font-size: 16px;
+
+        cursor: pointer;
+
+        text-decoration: none;
+      }
+
+      #restart {
+        background: #2563eb;
+      }
+
+      .back {
+        background: #475569;
+      }
+
+      button:hover,
+      .back:hover {
+        opacity: 0.85;
+      }
+
+      #message {
+        display: none;
+
+        margin: 15px auto 0;
+
+        max-width: 450px;
+
+        padding: 14px;
+
+        background: #1e293b;
+
+        border: 2px solid #22c55e;
+
+        border-radius: 12px;
+      }
+
+      #message h2 {
+        margin: 0 0 7px;
+
+        color: #4ade80;
+      }
+
+      #message p {
+        margin: 5px;
+      }
+
+      @media (max-width: 600px) {
+        .container {
+          padding: 10px;
+        }
+
+        h1 {
+          font-size: 28px;
+        }
+
+        .board {
+          grid-template-columns: repeat(10, 30px);
+
+          grid-template-rows: repeat(10, 30px);
+
+          gap: 1px;
+
+          padding: 5px;
+        }
+
+        .cell {
+          width: 30px;
+          height: 30px;
+
+          font-size: 15px;
+
+          border-width: 2px;
+        }
+
+        .info {
+          gap: 6px;
+        }
+
+        .info-box {
+          min-width: 85px;
+
+          padding: 7px 10px;
+
+          font-size: 13px;
+        }
+
+        .info-box span {
+          font-size: 18px;
+        }
+
+        .controls {
+          font-size: 12px;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="container">
+      <h1>💣 Minesweeper</h1>
+
+      <div class="info">
+        <div class="info-box">
+          الألغام
+
+          <span id="mineCount"> 15 </span>
+        </div>
+
+        <div class="info-box">
+          الوقت
+
+          <span id="timer"> 0 </span>
+        </div>
+
+        <div class="info-box">
+          الحالة
+
+          <span id="status"> 🎮 </span>
+        </div>
+      </div>
+
+      <div id="board" class="board"></div>
+
+      <div class="controls">
+        🖱️ اضغط بالزر الأيسر لكشف المربع
+
+        <br />
+
+        🚩 اضغط بالزر الأيمن لوضع أو إزالة العلم
+
+        <br />
+
+        📱 في الهاتف: اضغط مطولًا لوضع العلم
+      </div>
+
+      <div class="buttons">
+        <button id="restart" type="button">🔄 لعبة جديدة</button>
+
+        <a href="index.html" class="back"> ← العودة إلى الألعاب </a>
+      </div>
+
+      <div id="message">
+        <h2 id="messageTitle">🎉 مبروك!</h2>
+
+        <p id="messageText">لقد فزت!</p>
+      </div>
+    </div>
+
+    <script>
+      /* =========================================
+   إعدادات اللعبة
+========================================= */
+
+      const rows = 10;
+
+      const columns = 10;
+
+      const mineTotal = 15;
+
+      /* =========================================
+   عناصر الصفحة
+========================================= */
+
+      const board = document.getElementById("board");
+
+      const mineCount = document.getElementById("mineCount");
+
+      const timer = document.getElementById("timer");
+
+      const status = document.getElementById("status");
+
+      const restart = document.getElementById("restart");
+
+      const message = document.getElementById("message");
+
+      const messageTitle = document.getElementById("messageTitle");
+
+      const messageText = document.getElementById("messageText");
+
+      /* =========================================
+   بيانات اللعبة
+========================================= */
+
+      let cells = [];
+
+      let mines = [];
+
+      let flags = 0;
+
+      let revealed = 0;
+
+      let seconds = 0;
+
+      let timerInterval = null;
+
+      let gameStarted = false;
+
+      let gameOver = false;
+
+      /* =========================================
+   إنشاء اللعبة
+========================================= */
+
+      function createGame() {
+        cells = [];
+
+        mines = [];
+
+        flags = 0;
+
+        revealed = 0;
+
+        seconds = 0;
+
+        gameStarted = false;
+
+        gameOver = false;
+
+        clearInterval(timerInterval);
+
+        timer.textContent = "0";
+
+        mineCount.textContent = mineTotal;
+
+        status.textContent = "🎮";
+
+        message.style.display = "none";
+
+        board.innerHTML = "";
+
+        /*
+       إنشاء الخلايا
+    */
+
+        for (let row = 0; row < rows; row++) {
+          cells[row] = [];
+
+          for (let column = 0; column < columns; column++) {
+            cells[row][column] = {
+              row: row,
+
+              column: column,
+
+              mine: false,
+
+              revealed: false,
+
+              flag: false,
+
+              number: 0,
+
+              element: null,
+            };
+          }
+        }
+
+        /*
+       وضع الألغام
+    */
+
+        placeMines();
+
+        /*
+       حساب الأرقام
+    */
+
+        calculateNumbers();
+
+        /*
+       إنشاء عناصر HTML
+    */
+
+        drawBoard();
+      }
+
+      /* =========================================
+   وضع الألغام
+========================================= */
+
+      function placeMines() {
+        let placed = 0;
+
+        while (placed < mineTotal) {
+          const row = Math.floor(Math.random() * rows);
+
+          const column = Math.floor(Math.random() * columns);
+
+          if (!cells[row][column].mine) {
+            cells[row][column].mine = true;
+
+            mines.push(cells[row][column]);
+
+            placed++;
+          }
+        }
+      }
+
+      /* =========================================
+   حساب الأرقام
+========================================= */
+
+      function calculateNumbers() {
+        for (let row = 0; row < rows; row++) {
+          for (let column = 0; column < columns; column++) {
+            const cell = cells[row][column];
+
+            if (cell.mine) {
+              continue;
+            }
+
+            let count = 0;
+
+            /*
+               فحص الخلايا الثمانية
+            */
+
+            for (let r = -1; r <= 1; r++) {
+              for (let c = -1; c <= 1; c++) {
+                if (r === 0 && c === 0) {
+                  continue;
+                }
+
+                const newRow = row + r;
+
+                const newColumn = column + c;
+
+                if (
+                  newRow >= 0 &&
+                  newRow < rows &&
+                  newColumn >= 0 &&
+                  newColumn < columns
+                ) {
+                  if (cells[newRow][newColumn].mine) {
+                    count++;
+                  }
+                }
+              }
+            }
+
+            cell.number = count;
+          }
+        }
+      }
+
+      /* =========================================
+   رسم اللوحة
+========================================= */
+
+      function drawBoard() {
+        for (let row = 0; row < rows; row++) {
+          for (let column = 0; column < columns; column++) {
+            const cell = cells[row][column];
+
+            const element = document.createElement("div");
+
+            element.className = "cell";
+
+            /*
+               الضغط العادي
+            */
+
+            element.addEventListener("click", function () {
+              revealCell(row, column);
+            });
+
+            /*
+               الزر الأيمن
+            */
+
+            element.addEventListener("contextmenu", function (event) {
+              event.preventDefault();
+
+              toggleFlag(row, column);
+            });
+
+            /*
+               الضغط المطول للهاتف
+            */
+
+            let pressTimer = null;
+
+            element.addEventListener("touchstart", function () {
+              pressTimer = setTimeout(function () {
+                toggleFlag(row, column);
+              }, 500);
+            });
+
+            element.addEventListener("touchend", function () {
+              clearTimeout(pressTimer);
+            });
+
+            element.addEventListener("touchmove", function () {
+              clearTimeout(pressTimer);
+            });
+
+            cell.element = element;
+
+            board.appendChild(element);
+          }
+        }
+      }
+
+      /* =========================================
+   بدء المؤقت
+========================================= */
+
+      function startTimer() {
+        if (gameStarted) {
+          return;
+        }
+
+        gameStarted = true;
+
+        status.textContent = "🎮";
+
+        timerInterval = setInterval(function () {
+          if (gameOver) {
+            return;
+          }
+
+          seconds++;
+
+          timer.textContent = seconds;
+        }, 1000);
+      }
+
+      /* =========================================
+   كشف الخلية
+========================================= */
+
+      function revealCell(row, column) {
+        if (gameOver) {
+          return;
+        }
+
+        const cell = cells[row][column];
+
+        /*
+       لا يمكن كشف خلية
+       مكشوفة أو عليها علم
+    */
+
+        if (cell.revealed || cell.flag) {
+          return;
+        }
+
+        startTimer();
+
+        /*
+       إذا كان هناك لغم
+    */
+
+        if (cell.mine) {
+          cell.revealed = true;
+
+          cell.element.classList.add("revealed", "mine");
+
+          cell.element.textContent = "💣";
+
+          revealAllMines();
+
+          loseGame();
+
+          return;
+        }
+
+        /*
+       كشف الخلية
+    */
+
+        revealSafeCell(row, column);
+
+        checkWin();
+      }
+
+      /* =========================================
+   كشف الخلية الآمنة
+========================================= */
+
+      function revealSafeCell(row, column) {
+        if (row < 0 || row >= rows || column < 0 || column >= columns) {
+          return;
+        }
+
+        const cell = cells[row][column];
+
+        if (cell.revealed || cell.flag || cell.mine) {
+          return;
+        }
+
+        cell.revealed = true;
+
+        revealed++;
+
+        cell.element.classList.add("revealed");
+
+        /*
+       إذا كان هناك رقم
+    */
+
+        if (cell.number > 0) {
+          cell.element.textContent = cell.number;
+
+          cell.element.classList.add("number-" + cell.number);
+
+          return;
+        }
+
+        /*
+       إذا كانت الخلية فارغة
+       نكشف الخلايا المجاورة
+    */
+
+        for (let r = -1; r <= 1; r++) {
+          for (let c = -1; c <= 1; c++) {
+            if (r === 0 && c === 0) {
+              continue;
+            }
+
+            revealSafeCell(row + r, column + c);
+          }
+        }
+      }
+
+      /* =========================================
+   وضع العلم
+========================================= */
+
+      function toggleFlag(row, column) {
+        if (gameOver) {
+          return;
+        }
+
+        const cell = cells[row][column];
+
+        if (cell.revealed) {
+          return;
+        }
+
+        startTimer();
+
+        if (!cell.flag) {
+          if (flags >= mineTotal) {
+            return;
+          }
+
+          cell.flag = true;
+
+          flags++;
+
+          cell.element.classList.add("flag");
+
+          cell.element.textContent = "🚩";
+        } else {
+          cell.flag = false;
+
+          flags--;
+
+          cell.element.classList.remove("flag");
+
+          cell.element.textContent = "";
+        }
+
+        mineCount.textContent = mineTotal - flags;
+      }
+
+      /* =========================================
+   كشف جميع الألغام
+========================================= */
+
+      function revealAllMines() {
+        mines.forEach(function (mine) {
+          if (!mine.revealed) {
+            mine.revealed = true;
+
+            mine.element.classList.add("revealed", "mine");
+
+            mine.element.textContent = "💣";
+          }
+        });
+      }
+
+      /* =========================================
+   فحص الفوز
+========================================= */
+
+      function checkWin() {
+        const safeCells = rows * columns - mineTotal;
+
+        if (revealed >= safeCells) {
+          winGame();
+        }
+      }
+
+      /* =========================================
+   الفوز
+========================================= */
+
+      function winGame() {
+        gameOver = true;
+
+        clearInterval(timerInterval);
+
+        /*
+       وضع أعلام على الألغام
+    */
+
+        mines.forEach(function (mine) {
+          mine.element.classList.add("flag");
+
+          mine.element.textContent = "🚩";
+        });
+
+        status.textContent = "🏆";
+
+        messageTitle.textContent = "🎉 مبروك!";
+
+        messageText.textContent = "لقد فزت في " + seconds + " ثانية 🏆";
+
+        message.style.display = "block";
+      }
+
+      /* =========================================
+   الخسارة
+========================================= */
+
+      function loseGame() {
+        gameOver = true;
+
+        clearInterval(timerInterval);
+
+        status.textContent = "💥";
+
+        messageTitle.textContent = "💥 انتهت اللعبة";
+
+        messageText.textContent = "لقد وجدت لغمًا! حاول مرة أخرى.";
+
+        message.style.display = "block";
+      }
+
+      /* =========================================
+   زر إعادة اللعبة
+========================================= */
+
+      restart.addEventListener("click", function () {
+        createGame();
+      });
+
+      /* =========================================
+   تشغيل اللعبة
+========================================= */
+
+      createGame();
+    </script>
+  </body>
+</html>

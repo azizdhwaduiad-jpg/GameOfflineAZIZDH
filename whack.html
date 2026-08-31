@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Whack-a-Mole - Offline Games</title>
+
+    <style>
+      * {
+        box-sizing: border-box;
+        user-select: none;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+
+        background: #0f172a;
+        color: white;
+
+        font-family: Arial, sans-serif;
+
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
+
+      .container {
+        width: 100%;
+        max-width: 720px;
+
+        padding: 20px;
+
+        text-align: center;
+      }
+
+      h1 {
+        margin: 0 0 8px;
+
+        font-size: 38px;
+      }
+
+      .description {
+        color: #cbd5e1;
+
+        font-size: 14px;
+
+        margin-bottom: 15px;
+      }
+
+      .info {
+        display: flex;
+
+        justify-content: center;
+
+        gap: 10px;
+
+        margin-bottom: 15px;
+
+        flex-wrap: wrap;
+      }
+
+      .info-box {
+        min-width: 105px;
+
+        padding: 8px 15px;
+
+        background: #1e293b;
+
+        border-radius: 9px;
+
+        font-size: 14px;
+      }
+
+      .info-box span {
+        display: block;
+
+        margin-top: 4px;
+
+        color: #38bdf8;
+
+        font-size: 21px;
+
+        font-weight: bold;
+      }
+
+      .game {
+        width: min(600px, 100%);
+
+        height: 450px;
+
+        margin: auto;
+
+        padding: 20px;
+
+        display: grid;
+
+        grid-template-columns: repeat(3, 1fr);
+
+        grid-template-rows: repeat(3, 1fr);
+
+        gap: 12px;
+
+        background: #1e293b;
+
+        border: 4px solid #334155;
+
+        border-radius: 16px;
+      }
+
+      .hole {
+        position: relative;
+
+        display: flex;
+
+        justify-content: center;
+
+        align-items: flex-end;
+
+        overflow: hidden;
+
+        background: #020617;
+
+        border-radius: 50%;
+
+        border: 3px solid #334155;
+
+        cursor: pointer;
+      }
+
+      .hole::after {
+        content: "";
+
+        position: absolute;
+
+        width: 75%;
+
+        height: 25%;
+
+        bottom: 10px;
+
+        background: #020617;
+
+        border-radius: 50%;
+      }
+
+      .mole {
+        position: absolute;
+
+        z-index: 2;
+
+        width: 72px;
+
+        height: 72px;
+
+        bottom: -80px;
+
+        background: #a16207;
+
+        border: 4px solid #713f12;
+
+        border-radius: 50%;
+
+        transition: bottom 0.12s ease;
+      }
+
+      .mole.show {
+        bottom: 10px;
+      }
+
+      .mole::before {
+        content: "🐹";
+
+        position: absolute;
+
+        left: 50%;
+
+        top: 50%;
+
+        transform: translate(-50%, -50%);
+
+        font-size: 48px;
+      }
+
+      .hit {
+        animation: hit 0.18s ease;
+      }
+
+      @keyframes hit {
+        0% {
+          transform: scale(1);
+        }
+
+        50% {
+          transform: scale(0.75);
+        }
+
+        100% {
+          transform: scale(1);
+        }
+      }
+
+      .buttons {
+        display: flex;
+
+        justify-content: center;
+
+        gap: 10px;
+
+        margin-top: 15px;
+
+        flex-wrap: wrap;
+      }
+
+      button,
+      .back {
+        border: none;
+
+        padding: 11px 20px;
+
+        border-radius: 9px;
+
+        color: white;
+
+        font-size: 16px;
+
+        cursor: pointer;
+
+        text-decoration: none;
+      }
+
+      #start {
+        background: #2563eb;
+      }
+
+      #restart {
+        background: #dc2626;
+      }
+
+      .back {
+        background: #475569;
+      }
+
+      button:hover,
+      .back:hover {
+        opacity: 0.85;
+      }
+
+      #status {
+        min-height: 25px;
+
+        margin-top: 12px;
+
+        color: #cbd5e1;
+
+        font-size: 14px;
+
+        font-weight: bold;
+      }
+
+      #message {
+        display: none;
+
+        margin: 15px auto 0;
+
+        padding: 14px;
+
+        max-width: 500px;
+
+        background: #1e293b;
+
+        border: 2px solid #22c55e;
+
+        border-radius: 12px;
+      }
+
+      #message h2 {
+        margin: 0 0 7px;
+
+        color: #4ade80;
+      }
+
+      #message p {
+        margin: 5px;
+
+        color: #cbd5e1;
+      }
+
+      .instructions {
+        margin-top: 10px;
+
+        color: #94a3b8;
+
+        font-size: 12px;
+
+        line-height: 1.7;
+      }
+
+      @media (max-width: 600px) {
+        .container {
+          padding: 10px;
+        }
+
+        h1 {
+          font-size: 30px;
+        }
+
+        .game {
+          height: auto;
+
+          aspect-ratio: 1 / 1;
+
+          padding: 10px;
+
+          gap: 8px;
+        }
+
+        .mole {
+          width: 55px;
+
+          height: 55px;
+        }
+
+        .mole::before {
+          font-size: 36px;
+        }
+
+        .info-box {
+          min-width: 85px;
+
+          font-size: 12px;
+        }
+
+        .info-box span {
+          font-size: 18px;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="container">
+      <h1>🐹 Whack-a-Mole</h1>
+
+      <div class="description">اضغط على الحيوان بسرعة قبل أن يختفي!</div>
+
+      <div class="info">
+        <div class="info-box">
+          النقاط
+
+          <span id="score"> 0 </span>
+        </div>
+
+        <div class="info-box">
+          الوقت
+
+          <span id="time"> 30 </span>
+        </div>
+
+        <div class="info-box">
+          المستوى
+
+          <span id="level"> 1 </span>
+        </div>
+
+        <div class="info-box">
+          الأفضل
+
+          <span id="best"> 0 </span>
+        </div>
+      </div>
+
+      <div id="game" class="game">
+        <div class="hole">
+          <div class="mole"></div>
+        </div>
+
+        <div class="hole">
+          <div class="mole"></div>
+        </div>
+
+        <div class="hole">
+          <div class="mole"></div>
+        </div>
+
+        <div class="hole">
+          <div class="mole"></div>
+        </div>
+
+        <div class="hole">
+          <div class="mole"></div>
+        </div>
+
+        <div class="hole">
+          <div class="mole"></div>
+        </div>
+
+        <div class="hole">
+          <div class="mole"></div>
+        </div>
+
+        <div class="hole">
+          <div class="mole"></div>
+        </div>
+
+        <div class="hole">
+          <div class="mole"></div>
+        </div>
+      </div>
+
+      <div id="status">اضغط "ابدأ اللعبة" للبدء 🎮</div>
+
+      <div class="buttons">
+        <button id="start">▶️ ابدأ اللعبة</button>
+
+        <button id="restart">🔄 إعادة اللعب</button>
+
+        <a href="index.html" class="back"> ← العودة إلى الألعاب </a>
+      </div>
+
+      <div class="instructions">
+        🖱️ اضغط على الحيوان بالماوس
+
+        <br />
+
+        📱 يمكنك الضغط عليه باللمس
+
+        <br />
+
+        ⚡ كلما ارتفع المستوى أصبح أسرع
+      </div>
+
+      <div id="message">
+        <h2 id="messageTitle">🎉 انتهت اللعبة</h2>
+
+        <p id="messageText">أحسنت!</p>
+      </div>
+    </div>
+
+    <script>
+      /* =========================================
+   عناصر الصفحة
+========================================= */
+
+      const holes = document.querySelectorAll(".hole");
+
+      const moles = document.querySelectorAll(".mole");
+
+      const startButton = document.getElementById("start");
+
+      const restartButton = document.getElementById("restart");
+
+      const scoreElement = document.getElementById("score");
+
+      const timeElement = document.getElementById("time");
+
+      const levelElement = document.getElementById("level");
+
+      const bestElement = document.getElementById("best");
+
+      const statusElement = document.getElementById("status");
+
+      const message = document.getElementById("message");
+
+      const messageTitle = document.getElementById("messageTitle");
+
+      const messageText = document.getElementById("messageText");
+
+      /* =========================================
+   متغيرات اللعبة
+========================================= */
+
+      let score = 0;
+
+      let time = 30;
+
+      let level = 1;
+
+      let best = Number(localStorage.getItem("whackBest")) || 0;
+
+      let gameRunning = false;
+
+      let currentHole = -1;
+
+      let moleTimer = null;
+
+      let countdownTimer = null;
+
+      let moleVisible = false;
+
+      /* =========================================
+   عرض أفضل نتيجة
+========================================= */
+
+      bestElement.textContent = best;
+
+      /* =========================================
+   اختيار حفرة عشوائية
+========================================= */
+
+      function randomHole() {
+        let newHole;
+
+        do {
+          newHole = Math.floor(Math.random() * holes.length);
+        } while (newHole === currentHole);
+
+        currentHole = newHole;
+
+        return newHole;
+      }
+
+      /* =========================================
+   مدة ظهور الحيوان
+========================================= */
+
+      function getMoleTime() {
+        /*
+       المستوى الأول بطيء
+       ثم تزداد السرعة تدريجيًا
+    */
+
+        return Math.max(450, 1200 - (level - 1) * 100);
+      }
+
+      /* =========================================
+   إظهار الحيوان
+========================================= */
+
+      function showMole() {
+        if (!gameRunning) {
+          return;
+        }
+
+        /*
+       إزالة الحيوان السابق
+    */
+
+        moles.forEach(function (mole) {
+          mole.classList.remove("show");
+        });
+
+        const index = randomHole();
+
+        const mole = moles[index];
+
+        mole.classList.add("show");
+
+        moleVisible = true;
+
+        /*
+       إخفاؤه بعد مدة
+    */
+
+        clearTimeout(moleTimer);
+
+        moleTimer = setTimeout(function () {
+          mole.classList.remove("show");
+
+          moleVisible = false;
+
+          /*
+                   ظهور هدف جديد
+                */
+
+          showMole();
+        }, getMoleTime());
+      }
+
+      /* =========================================
+   إصابة الحيوان
+========================================= */
+
+      function hitMole(mole) {
+        if (!gameRunning || !mole.classList.contains("show")) {
+          return;
+        }
+
+        /*
+       زيادة النقاط
+    */
+
+        score++;
+
+        scoreElement.textContent = score;
+
+        /*
+       حركة الضربة
+    */
+
+        mole.classList.add("hit");
+
+        setTimeout(function () {
+          mole.classList.remove("hit");
+        }, 180);
+
+        /*
+       إخفاء الحيوان
+    */
+
+        mole.classList.remove("show");
+
+        moleVisible = false;
+
+        /*
+       زيادة المستوى
+       كل 5 نقاط
+    */
+
+        level = Math.floor(score / 5) + 1;
+
+        levelElement.textContent = level;
+
+        /*
+       أفضل نتيجة
+    */
+
+        if (score > best) {
+          best = score;
+
+          bestElement.textContent = best;
+
+          localStorage.setItem("whackBest", best);
+        }
+
+        /*
+       هدف جديد
+    */
+
+        clearTimeout(moleTimer);
+
+        setTimeout(function () {
+          showMole();
+        }, 120);
+      }
+
+      /* =========================================
+   الضغط على الحفر
+========================================= */
+
+      holes.forEach(function (hole, index) {
+        hole.addEventListener("click", function (event) {
+          /*
+                   منع الضغط على الحفرة
+                   من احتساب ضربة
+                   إذا لم يكن الحيوان موجودًا
+                */
+
+          const mole = moles[index];
+
+          if (mole.classList.contains("show")) {
+            hitMole(mole);
+          }
+        });
+      });
+
+      /* =========================================
+   بدء العد التنازلي
+========================================= */
+
+      function startCountdown() {
+        clearInterval(countdownTimer);
+
+        countdownTimer = setInterval(function () {
+          if (!gameRunning) {
+            return;
+          }
+
+          time--;
+
+          timeElement.textContent = time;
+
+          /*
+                   نهاية الوقت
+                */
+
+          if (time <= 0) {
+            endGame();
+          }
+        }, 1000);
+      }
+
+      /* =========================================
+   بدء اللعبة
+========================================= */
+
+      function startGame() {
+        /*
+       إيقاف أي لعبة قديمة
+    */
+
+        clearInterval(countdownTimer);
+
+        clearTimeout(moleTimer);
+
+        /*
+       إعادة القيم
+    */
+
+        score = 0;
+
+        time = 30;
+
+        level = 1;
+
+        currentHole = -1;
+
+        moleVisible = false;
+
+        gameRunning = true;
+
+        scoreElement.textContent = "0";
+
+        timeElement.textContent = "30";
+
+        levelElement.textContent = "1";
+
+        message.style.display = "none";
+
+        /*
+       إخفاء جميع الأهداف
+    */
+
+        moles.forEach(function (mole) {
+          mole.classList.remove("show");
+
+          mole.classList.remove("hit");
+        });
+
+        statusElement.textContent = "⚡ اضغط على الحيوان بسرعة!";
+
+        /*
+       تشغيل اللعبة
+    */
+
+        showMole();
+
+        startCountdown();
+      }
+
+      /* =========================================
+   نهاية اللعبة
+========================================= */
+
+      function endGame() {
+        gameRunning = false;
+
+        clearInterval(countdownTimer);
+
+        clearTimeout(moleTimer);
+
+        /*
+       إخفاء الحيوان
+    */
+
+        moles.forEach(function (mole) {
+          mole.classList.remove("show");
+        });
+
+        moleVisible = false;
+
+        statusElement.textContent = "🏁 انتهى الوقت!";
+
+        messageTitle.textContent = "🎉 انتهت اللعبة";
+
+        messageText.textContent =
+          "حصلت على " + score + " نقطة ووصلت إلى المستوى " + level + ".";
+
+        message.style.display = "block";
+
+        /*
+       تحديث أفضل نتيجة
+    */
+
+        if (score > best) {
+          best = score;
+
+          bestElement.textContent = best;
+
+          localStorage.setItem("whackBest", best);
+        }
+      }
+
+      /* =========================================
+   أزرار اللعبة
+========================================= */
+
+      startButton.addEventListener("click", function () {
+        if (!gameRunning) {
+          startGame();
+        }
+      });
+
+      restartButton.addEventListener("click", function () {
+        startGame();
+      });
+
+      /* =========================================
+   منع تحديد النص بالماوس
+========================================= */
+
+      document.addEventListener("dragstart", function (event) {
+        event.preventDefault();
+      });
+
+      /* =========================================
+   الحالة الأولية
+========================================= */
+
+      statusElement.textContent = "اضغط «ابدأ اللعبة» للبدء 🎮";
+    </script>
+  </body>
+</html>

@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Tetris - Offline Games</title>
+
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+
+        display: flex;
+        justify-content: center;
+        align-items: center;
+
+        background: #111827;
+        color: white;
+
+        font-family: Arial, sans-serif;
+      }
+
+      .game {
+        width: 100%;
+        max-width: 600px;
+        text-align: center;
+        padding: 20px;
+      }
+
+      h1 {
+        margin: 0 0 15px;
+        font-size: 40px;
+      }
+
+      .info {
+        display: flex;
+        justify-content: center;
+        gap: 25px;
+        margin-bottom: 15px;
+        font-size: 18px;
+      }
+
+      .info span {
+        color: #60a5fa;
+        font-weight: bold;
+      }
+
+      canvas {
+        display: block;
+
+        width: 300px;
+        height: 600px;
+
+        max-width: 90vw;
+        max-height: 70vh;
+
+        margin: 15px auto;
+
+        background: #000;
+
+        border: 4px solid #3b82f6;
+
+        border-radius: 10px;
+      }
+
+      .controls {
+        display: flex;
+        justify-content: center;
+        gap: 10px;
+        margin-top: 15px;
+      }
+
+      .controls button,
+      .restart {
+        border: none;
+        border-radius: 8px;
+
+        background: #3b82f6;
+        color: white;
+
+        cursor: pointer;
+
+        font-size: 20px;
+
+        touch-action: manipulation;
+      }
+
+      .controls button {
+        width: 55px;
+        height: 50px;
+      }
+
+      .controls button:hover,
+      .restart:hover {
+        background: #2563eb;
+      }
+
+      .controls button:active,
+      .restart:active {
+        transform: scale(0.95);
+      }
+
+      .restart {
+        margin-top: 15px;
+        padding: 12px 25px;
+        font-size: 18px;
+      }
+
+      .instructions {
+        color: #9ca3af;
+        margin-top: 15px;
+        line-height: 1.7;
+      }
+
+      .back {
+        display: block;
+        margin-top: 20px;
+        color: #9ca3af;
+        text-decoration: none;
+      }
+
+      .back:hover {
+        color: white;
+      }
+
+      @media (max-width: 500px) {
+        h1 {
+          font-size: 32px;
+        }
+
+        canvas {
+          width: 270px;
+          height: 540px;
+        }
+
+        .info {
+          gap: 12px;
+          font-size: 16px;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="game">
+      <h1>🧱 Tetris</h1>
+
+      <div class="info">
+        <div>
+          النقاط:
+          <span id="score">0</span>
+        </div>
+
+        <div>
+          المستوى:
+          <span id="level">1</span>
+        </div>
+
+        <div>
+          الخطوط:
+          <span id="lines">0</span>
+        </div>
+      </div>
+
+      <canvas id="gameCanvas" width="300" height="600"> </canvas>
+
+      <div class="controls">
+        <button id="left" type="button">⬅️</button>
+
+        <button id="rotate" type="button">🔄</button>
+
+        <button id="right" type="button">➡️</button>
+
+        <button id="down" type="button">⬇️</button>
+      </div>
+
+      <button class="restart" id="restart" type="button">🔄 إعادة اللعب</button>
+
+      <div class="instructions">
+        ⬅️ ➡️ تحريك القطعة
+
+        <br />
+
+        ⬇️ نزول يدوي
+
+        <br />
+
+        🔄 تدوير القطعة
+
+        <br />
+
+        Space = إسقاط سريع
+      </div>
+
+      <a class="back" href="index.html"> ← العودة إلى الألعاب </a>
+    </div>
+
+    <script>
+      /* =========================================
+   Canvas
+========================================= */
+
+      const canvas = document.getElementById("gameCanvas");
+
+      const ctx = canvas.getContext("2d");
+
+      /* =========================================
+   إعدادات اللوحة
+========================================= */
+
+      const BLOCK = 30;
+
+      const COLS = 10;
+
+      const ROWS = 20;
+
+      /*
+    السرعة التلقائية
+
+    4000 = أربع ثوانٍ
+*/
+
+      let dropInterval = 4000;
+
+      /* =========================================
+   متغيرات اللعبة
+========================================= */
+
+      let board = [];
+
+      let player = null;
+
+      let score = 0;
+
+      let lines = 0;
+
+      let level = 1;
+
+      let lastTime = 0;
+
+      let gameOver = false;
+
+      /* =========================================
+   ألوان القطع
+========================================= */
+
+      const colors = [
+        null,
+
+        "#00ffff",
+        "#0000ff",
+        "#ff7f00",
+        "#ffff00",
+        "#00ff00",
+        "#800080",
+        "#ff0000",
+      ];
+
+      /* =========================================
+   قطع Tetris
+========================================= */
+
+      const pieces = [
+        null,
+
+        /* I */
+
+        [[1, 1, 1, 1]],
+
+        /* J */
+
+        [
+          [2, 0, 0],
+          [2, 2, 2],
+        ],
+
+        /* L */
+
+        [
+          [0, 0, 3],
+          [3, 3, 3],
+        ],
+
+        /* O */
+
+        [
+          [4, 4],
+          [4, 4],
+        ],
+
+        /* S */
+
+        [
+          [0, 5, 5],
+          [5, 5, 0],
+        ],
+
+        /* T */
+
+        [
+          [0, 6, 0],
+          [6, 6, 6],
+        ],
+
+        /* Z */
+
+        [
+          [7, 7, 0],
+          [0, 7, 7],
+        ],
+      ];
+
+      /* =========================================
+   إنشاء لوحة جديدة
+========================================= */
+
+      function createBoard() {
+        board = [];
+
+        for (let y = 0; y < ROWS; y++) {
+          board.push(new Array(COLS).fill(0));
+        }
+      }
+
+      /* =========================================
+   إنشاء قطعة جديدة
+========================================= */
+
+      function createPiece() {
+        const type = Math.floor(Math.random() * 7) + 1;
+
+        player = {
+          matrix: pieces[type].map((row) => row.slice()),
+
+          x: Math.floor(COLS / 2) - Math.ceil(pieces[type][0].length / 2),
+
+          y: 0,
+        };
+
+        /*
+        فحص Game Over
+    */
+
+        if (collide(board, player)) {
+          gameOver = true;
+
+          drawBoard();
+        }
+      }
+
+      /* =========================================
+   رسم مربع
+========================================= */
+
+      function drawBlock(x, y, color) {
+        ctx.fillStyle = color;
+
+        ctx.fillRect(x * BLOCK, y * BLOCK, BLOCK, BLOCK);
+
+        ctx.strokeStyle = "#111827";
+
+        ctx.lineWidth = 2;
+
+        ctx.strokeRect(x * BLOCK, y * BLOCK, BLOCK, BLOCK);
+      }
+
+      /* =========================================
+   رسم القطعة
+========================================= */
+
+      function drawMatrix(matrix, offsetX, offsetY) {
+        matrix.forEach((row, y) => {
+          row.forEach((value, x) => {
+            if (value !== 0) {
+              drawBlock(x + offsetX, y + offsetY, colors[value]);
+            }
+          });
+        });
+      }
+
+      /* =========================================
+   رسم اللوحة
+========================================= */
+
+      function drawBoard() {
+        /*
+        تنظيف الشاشة
+    */
+
+        ctx.fillStyle = "#000";
+
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        /*
+        الشبكة
+    */
+
+        ctx.strokeStyle = "#151515";
+
+        ctx.lineWidth = 1;
+
+        for (let x = 0; x <= COLS; x++) {
+          ctx.beginPath();
+
+          ctx.moveTo(x * BLOCK, 0);
+
+          ctx.lineTo(x * BLOCK, canvas.height);
+
+          ctx.stroke();
+        }
+
+        for (let y = 0; y <= ROWS; y++) {
+          ctx.beginPath();
+
+          ctx.moveTo(0, y * BLOCK);
+
+          ctx.lineTo(canvas.width, y * BLOCK);
+
+          ctx.stroke();
+        }
+
+        /*
+        القطع الموجودة
+    */
+
+        for (let y = 0; y < ROWS; y++) {
+          for (let x = 0; x < COLS; x++) {
+            const value = board[y][x];
+
+            if (value !== 0) {
+              drawBlock(x, y, colors[value]);
+            }
+          }
+        }
+
+        /*
+        القطعة الحالية
+    */
+
+        if (player) {
+          drawMatrix(player.matrix, player.x, player.y);
+        }
+
+        /*
+        Game Over
+    */
+
+        if (gameOver) {
+          ctx.fillStyle = "rgba(0,0,0,0.75)";
+
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+          ctx.fillStyle = "#ffffff";
+
+          ctx.textAlign = "center";
+
+          ctx.font = "bold 32px Arial";
+
+          ctx.fillText(
+            "انتهت اللعبة",
+            canvas.width / 2,
+            canvas.height / 2 - 20
+          );
+
+          ctx.font = "20px Arial";
+
+          ctx.fillText(
+            "النقاط: " + score,
+            canvas.width / 2,
+            canvas.height / 2 + 25
+          );
+        }
+      }
+
+      /* =========================================
+   فحص الاصطدام
+========================================= */
+
+      function collide(board, player) {
+        const matrix = player.matrix;
+
+        for (let y = 0; y < matrix.length; y++) {
+          for (let x = 0; x < matrix[y].length; x++) {
+            if (matrix[y][x] !== 0) {
+              const newX = x + player.x;
+
+              const newY = y + player.y;
+
+              /*
+                    الجدار الأيسر
+                */
+
+              if (newX < 0) {
+                return true;
+              }
+
+              /*
+                    الجدار الأيمن
+                */
+
+              if (newX >= COLS) {
+                return true;
+              }
+
+              /*
+                    الأرض
+                */
+
+              if (newY >= ROWS) {
+                return true;
+              }
+
+              /*
+                    قطعة موجودة
+                */
+
+              if (newY >= 0 && board[newY][newX] !== 0) {
+                return true;
+              }
+            }
+          }
+        }
+
+        return false;
+      }
+
+      /* =========================================
+   دمج القطعة
+========================================= */
+
+      function merge() {
+        player.matrix.forEach((row, y) => {
+          row.forEach((value, x) => {
+            if (value !== 0) {
+              const boardY = y + player.y;
+
+              const boardX = x + player.x;
+
+              if (
+                boardY >= 0 &&
+                boardY < ROWS &&
+                boardX >= 0 &&
+                boardX < COLS
+              ) {
+                board[boardY][boardX] = value;
+              }
+            }
+          });
+        });
+      }
+
+      /* =========================================
+   تحريك القطعة
+========================================= */
+
+      function move(direction) {
+        if (gameOver) {
+          return;
+        }
+
+        player.x += direction;
+
+        if (collide(board, player)) {
+          player.x -= direction;
+        }
+      }
+
+      /* =========================================
+   النزول التلقائي
+========================================= */
+
+      function drop() {
+        if (gameOver) {
+          return;
+        }
+
+        player.y++;
+
+        if (collide(board, player)) {
+          player.y--;
+
+          merge();
+
+          clearLines();
+
+          createPiece();
+        }
+      }
+
+      /* =========================================
+   النزول السريع
+========================================= */
+
+      function hardDrop() {
+        if (gameOver) {
+          return;
+        }
+
+        while (!collide(board, player)) {
+          player.y++;
+        }
+
+        player.y--;
+
+        merge();
+
+        clearLines();
+
+        createPiece();
+      }
+
+      /* =========================================
+   تدوير Matrix
+========================================= */
+
+      function rotateMatrix(matrix) {
+        for (let y = 0; y < matrix.length; y++) {
+          for (let x = 0; x < y; x++) {
+            const temp = matrix[x][y];
+
+            matrix[x][y] = matrix[y][x];
+
+            matrix[y][x] = temp;
+          }
+        }
+
+        for (let y = 0; y < matrix.length; y++) {
+          matrix[y].reverse();
+        }
+      }
+
+      /* =========================================
+   تدوير القطعة
+========================================= */
+
+      function rotate() {
+        if (gameOver) {
+          return;
+        }
+
+        const oldX = player.x;
+
+        const oldMatrix = player.matrix.map((row) => row.slice());
+
+        rotateMatrix(player.matrix);
+
+        let offset = 1;
+
+        while (collide(board, player)) {
+          player.x += offset;
+
+          offset = -(offset + (offset > 0 ? 1 : -1));
+
+          if (Math.abs(offset) > 5) {
+            player.matrix = oldMatrix;
+
+            player.x = oldX;
+
+            return;
+          }
+        }
+      }
+
+      /* =========================================
+   حذف الخطوط
+========================================= */
+
+      function clearLines() {
+        let cleared = 0;
+
+        outer: for (let y = ROWS - 1; y >= 0; y--) {
+          for (let x = 0; x < COLS; x++) {
+            if (board[y][x] === 0) {
+              continue outer;
+            }
+          }
+
+          /*
+            حذف الصف
+        */
+
+          board.splice(y, 1);
+
+          /*
+            إضافة صف فارغ فوق
+        */
+
+          board.unshift(new Array(COLS).fill(0));
+
+          cleared++;
+
+          y++;
+        }
+
+        if (cleared > 0) {
+          lines += cleared;
+
+          /*
+            النقاط
+        */
+
+          const points = [0, 100, 300, 500, 800];
+
+          score += points[cleared] * level;
+
+          /*
+            المستوى
+        */
+
+          level = Math.floor(lines / 10) + 1;
+
+          /*
+            السرعة
+
+            البداية: 4000ms
+
+            كل مستوى:
+            -200ms
+
+            الحد الأدنى:
+            2500ms
+        */
+
+          dropInterval = Math.max(2500, 4000 - (level - 1) * 200);
+
+          updateInfo();
+        }
+      }
+
+      /* =========================================
+   تحديث المعلومات
+========================================= */
+
+      function updateInfo() {
+        document.getElementById("score").textContent = score;
+
+        document.getElementById("level").textContent = level;
+
+        document.getElementById("lines").textContent = lines;
+      }
+
+      /* =========================================
+   حلقة اللعبة
+========================================= */
+
+      function update(time = 0) {
+        if (gameOver) {
+          drawBoard();
+
+          return;
+        }
+
+        /*
+        أول تشغيل
+    */
+
+        if (lastTime === 0) {
+          lastTime = time;
+        }
+
+        /*
+        حساب الوقت
+    */
+
+        const deltaTime = time - lastTime;
+
+        /*
+        هل حان وقت النزول؟
+    */
+
+        if (deltaTime >= dropInterval) {
+          drop();
+
+          /*
+            إعادة ضبط الوقت
+        */
+
+          lastTime = time;
+        }
+
+        /*
+        رسم اللعبة
+    */
+
+        drawBoard();
+
+        /*
+        تشغيل الإطار التالي
+    */
+
+        requestAnimationFrame(update);
+      }
+
+      /* =========================================
+   لوحة المفاتيح
+========================================= */
+
+      document.addEventListener("keydown", function (event) {
+        if (gameOver) {
+          return;
+        }
+
+        /*
+            يسار
+        */
+
+        if (event.key === "ArrowLeft") {
+          event.preventDefault();
+
+          move(-1);
+        } else if (event.key === "ArrowRight") {
+          /*
+            يمين
+        */
+          event.preventDefault();
+
+          move(1);
+        } else if (event.key === "ArrowDown") {
+          /*
+            أسفل
+        */
+          event.preventDefault();
+
+          drop();
+        } else if (event.key === "ArrowUp") {
+          /*
+            تدوير
+        */
+          event.preventDefault();
+
+          rotate();
+        } else if (event.code === "Space") {
+          /*
+            إسقاط سريع
+        */
+          event.preventDefault();
+
+          hardDrop();
+        }
+      });
+
+      /* =========================================
+   أزرار التحكم
+========================================= */
+
+      document.getElementById("left").addEventListener("click", function () {
+        move(-1);
+      });
+
+      document.getElementById("right").addEventListener("click", function () {
+        move(1);
+      });
+
+      document.getElementById("down").addEventListener("click", function () {
+        drop();
+      });
+
+      document.getElementById("rotate").addEventListener("click", function () {
+        rotate();
+      });
+
+      /* =========================================
+   إعادة اللعب
+========================================= */
+
+      document.getElementById("restart").addEventListener("click", function () {
+        startGame();
+      });
+
+      /* =========================================
+   بدء لعبة جديدة
+========================================= */
+
+      function startGame() {
+        /*
+        إنشاء لوحة جديدة
+    */
+
+        createBoard();
+
+        /*
+        تصفير البيانات
+    */
+
+        score = 0;
+
+        lines = 0;
+
+        level = 1;
+
+        /*
+        السرعة الابتدائية
+    */
+
+        dropInterval = 4000;
+
+        /*
+        إعادة المؤقت
+    */
+
+        lastTime = 0;
+
+        /*
+        اللعبة تعمل
+    */
+
+        gameOver = false;
+
+        /*
+        تحديث المعلومات
+    */
+
+        updateInfo();
+
+        /*
+        إنشاء أول قطعة
+    */
+
+        createPiece();
+
+        /*
+        تشغيل اللعبة
+    */
+
+        requestAnimationFrame(update);
+      }
+
+      /* =========================================
+   تشغيل اللعبة
+========================================= */
+
+      startGame();
+    </script>
+  </body>
+</html>

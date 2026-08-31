@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Simon Says - Offline Games</title>
+
+    <style>
+      * {
+        box-sizing: border-box;
+        user-select: none;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+
+        background: #0f172a;
+        color: white;
+
+        font-family: Arial, sans-serif;
+
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
+
+      .container {
+        width: 100%;
+        max-width: 650px;
+
+        padding: 20px;
+
+        text-align: center;
+      }
+
+      h1 {
+        margin: 0 0 10px;
+
+        font-size: 38px;
+      }
+
+      .description {
+        color: #cbd5e1;
+
+        font-size: 14px;
+
+        margin-bottom: 15px;
+      }
+
+      .info {
+        display: flex;
+
+        justify-content: center;
+
+        gap: 10px;
+
+        margin-bottom: 18px;
+
+        flex-wrap: wrap;
+      }
+
+      .info-box {
+        min-width: 110px;
+
+        background: #1e293b;
+
+        border-radius: 9px;
+
+        padding: 8px 15px;
+
+        font-size: 14px;
+      }
+
+      .info-box span {
+        display: block;
+
+        margin-top: 4px;
+
+        color: #38bdf8;
+
+        font-size: 21px;
+
+        font-weight: bold;
+      }
+
+      .game {
+        width: min(500px, 100%);
+
+        aspect-ratio: 1 / 1;
+
+        margin: auto;
+
+        display: grid;
+
+        grid-template-columns: repeat(2, 1fr);
+
+        gap: 14px;
+
+        padding: 14px;
+
+        background: #1e293b;
+
+        border-radius: 18px;
+
+        box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+      }
+
+      .color-button {
+        border: 5px solid #0f172a;
+
+        border-radius: 22px;
+
+        cursor: pointer;
+
+        transition: transform 0.12s, filter 0.12s, opacity 0.12s;
+
+        opacity: 0.8;
+      }
+
+      .color-button:hover {
+        opacity: 0.95;
+      }
+
+      .color-button:active {
+        transform: scale(0.95);
+      }
+
+      .red {
+        background: #ef4444;
+      }
+
+      .blue {
+        background: #3b82f6;
+      }
+
+      .green {
+        background: #22c55e;
+      }
+
+      .yellow {
+        background: #eab308;
+      }
+
+      .active {
+        filter: brightness(1.8);
+
+        transform: scale(0.95);
+
+        opacity: 1;
+
+        box-shadow: 0 0 30px rgba(255, 255, 255, 0.7);
+      }
+
+      .disabled {
+        cursor: not-allowed;
+
+        pointer-events: none;
+
+        opacity: 0.6;
+      }
+
+      #status {
+        min-height: 28px;
+
+        margin-top: 15px;
+
+        color: #cbd5e1;
+
+        font-size: 15px;
+
+        font-weight: bold;
+      }
+
+      .buttons {
+        display: flex;
+
+        justify-content: center;
+
+        gap: 10px;
+
+        margin-top: 15px;
+
+        flex-wrap: wrap;
+      }
+
+      button,
+      .back {
+        border: none;
+
+        padding: 11px 20px;
+
+        border-radius: 9px;
+
+        color: white;
+
+        font-size: 16px;
+
+        cursor: pointer;
+
+        text-decoration: none;
+      }
+
+      #start {
+        background: #2563eb;
+      }
+
+      #restart {
+        background: #dc2626;
+      }
+
+      .back {
+        background: #475569;
+      }
+
+      button:hover,
+      .back:hover {
+        opacity: 0.85;
+      }
+
+      #message {
+        display: none;
+
+        margin: 15px auto 0;
+
+        padding: 14px;
+
+        max-width: 500px;
+
+        background: #1e293b;
+
+        border: 2px solid #22c55e;
+
+        border-radius: 12px;
+      }
+
+      #message h2 {
+        margin: 0 0 7px;
+
+        color: #4ade80;
+      }
+
+      #message p {
+        margin: 5px;
+
+        color: #cbd5e1;
+      }
+
+      .instructions {
+        margin-top: 12px;
+
+        color: #94a3b8;
+
+        font-size: 12px;
+
+        line-height: 1.7;
+      }
+
+      @media (max-width: 600px) {
+        .container {
+          padding: 10px;
+        }
+
+        h1 {
+          font-size: 30px;
+        }
+
+        .game {
+          gap: 9px;
+
+          padding: 9px;
+
+          border-radius: 14px;
+        }
+
+        .color-button {
+          border-width: 4px;
+
+          border-radius: 16px;
+        }
+
+        .info-box {
+          min-width: 90px;
+
+          font-size: 12px;
+
+          padding: 7px 10px;
+        }
+
+        .info-box span {
+          font-size: 18px;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="container">
+      <h1>🧠 Simon Says</h1>
+
+      <div class="description">
+        احفظ تسلسل الألوان واضغط عليها بنفس الترتيب.
+      </div>
+
+      <div class="info">
+        <div class="info-box">
+          الجولة
+
+          <span id="round"> 0 </span>
+        </div>
+
+        <div class="info-box">
+          أعلى نتيجة
+
+          <span id="best"> 0 </span>
+        </div>
+      </div>
+
+      <div id="game" class="game">
+        <div class="color-button red" data-color="red"></div>
+
+        <div class="color-button blue" data-color="blue"></div>
+
+        <div class="color-button green" data-color="green"></div>
+
+        <div class="color-button yellow" data-color="yellow"></div>
+      </div>
+
+      <div id="status">اضغط "ابدأ اللعبة" للبدء 🎮</div>
+
+      <div class="buttons">
+        <button id="start">▶️ ابدأ اللعبة</button>
+
+        <button id="restart">🔄 إعادة اللعب</button>
+
+        <a href="index.html" class="back"> ← العودة إلى الألعاب </a>
+      </div>
+
+      <div class="instructions">
+        🧠 شاهد الألوان جيدًا.
+
+        <br />
+
+        👆 ثم اضغط عليها بنفس الترتيب.
+
+        <br />
+
+        📈 كل جولة تضيف لونًا جديدًا.
+      </div>
+
+      <div id="message">
+        <h2 id="messageTitle">🎉 انتهت اللعبة</h2>
+
+        <p id="messageText">أحسنت!</p>
+      </div>
+    </div>
+
+    <script>
+      /* =========================================
+   عناصر الصفحة
+========================================= */
+
+      const colorButtons = document.querySelectorAll(".color-button");
+
+      const startButton = document.getElementById("start");
+
+      const restartButton = document.getElementById("restart");
+
+      const roundElement = document.getElementById("round");
+
+      const bestElement = document.getElementById("best");
+
+      const statusElement = document.getElementById("status");
+
+      const message = document.getElementById("message");
+
+      const messageTitle = document.getElementById("messageTitle");
+
+      const messageText = document.getElementById("messageText");
+
+      /* =========================================
+   متغيرات اللعبة
+========================================= */
+
+      const colors = ["red", "blue", "green", "yellow"];
+
+      let sequence = [];
+
+      let playerSequence = [];
+
+      let round = 0;
+
+      let playerTurn = false;
+
+      let gameStarted = false;
+
+      let best = Number(localStorage.getItem("simonBest")) || 0;
+
+      bestElement.textContent = best;
+
+      /* =========================================
+   مدة إضاءة اللون
+========================================= */
+
+      const lightTime = 550;
+
+      /* =========================================
+   تشغيل صوت بسيط
+========================================= */
+
+      let audioContext = null;
+
+      function playSound(color) {
+        try {
+          if (!audioContext) {
+            audioContext = new (window.AudioContext ||
+              window.webkitAudioContext)();
+          }
+
+          const oscillator = audioContext.createOscillator();
+
+          const gain = audioContext.createGain();
+
+          const frequencies = {
+            red: 261.63,
+
+            blue: 329.63,
+
+            green: 392.0,
+
+            yellow: 523.25,
+          };
+
+          oscillator.frequency.value = frequencies[color];
+
+          oscillator.type = "sine";
+
+          gain.gain.setValueAtTime(0.12, audioContext.currentTime);
+
+          gain.gain.exponentialRampToValueAtTime(
+            0.001,
+            audioContext.currentTime + 0.3
+          );
+
+          oscillator.connect(gain);
+
+          gain.connect(audioContext.destination);
+
+          oscillator.start();
+
+          oscillator.stop(audioContext.currentTime + 0.3);
+        } catch (error) {
+          /*
+           إذا لم يسمح المتصفح
+           بالصوت، تستمر اللعبة عاديًا.
+        */
+        }
+      }
+
+      /* =========================================
+   إضاءة زر
+========================================= */
+
+      function lightColor(color) {
+        return new Promise(function (resolve) {
+          const button = document.querySelector(`[data-color="${color}"]`);
+
+          button.classList.add("active");
+
+          playSound(color);
+
+          setTimeout(function () {
+            button.classList.remove("active");
+
+            setTimeout(resolve, 100);
+          }, lightTime);
+        });
+      }
+
+      /* =========================================
+   إظهار التسلسل
+========================================= */
+
+      async function showSequence() {
+        playerTurn = false;
+
+        colorButtons.forEach(function (button) {
+          button.classList.add("disabled");
+        });
+
+        statusElement.textContent = "👀 شاهد التسلسل جيدًا...";
+
+        /*
+       انتظار بسيط قبل البداية
+    */
+
+        await wait(500);
+
+        for (const color of sequence) {
+          await lightColor(color);
+        }
+
+        /*
+       السماح للاعب
+    */
+
+        playerSequence = [];
+
+        playerTurn = true;
+
+        colorButtons.forEach(function (button) {
+          button.classList.remove("disabled");
+        });
+
+        statusElement.textContent = "👆 دورك! اضغط الألوان بنفس الترتيب.";
+      }
+
+      /* =========================================
+   انتظار
+========================================= */
+
+      function wait(ms) {
+        return new Promise(function (resolve) {
+          setTimeout(resolve, ms);
+        });
+      }
+
+      /* =========================================
+   إضافة لون جديد
+========================================= */
+
+      function addColor() {
+        const randomIndex = Math.floor(Math.random() * colors.length);
+
+        sequence.push(colors[randomIndex]);
+
+        round = sequence.length;
+
+        roundElement.textContent = round;
+      }
+
+      /* =========================================
+   بدء اللعبة
+========================================= */
+
+      async function startGame() {
+        if (gameStarted) {
+          return;
+        }
+
+        gameStarted = true;
+
+        sequence = [];
+
+        playerSequence = [];
+
+        round = 0;
+
+        roundElement.textContent = "0";
+
+        message.style.display = "none";
+
+        addColor();
+
+        await showSequence();
+      }
+
+      /* =========================================
+   إعادة اللعبة
+========================================= */
+
+      async function restartGame() {
+        gameStarted = false;
+
+        playerTurn = false;
+
+        sequence = [];
+
+        playerSequence = [];
+
+        round = 0;
+
+        roundElement.textContent = "0";
+
+        colorButtons.forEach(function (button) {
+          button.classList.remove("active");
+
+          button.classList.remove("disabled");
+        });
+
+        message.style.display = "none";
+
+        statusElement.textContent = "جاري بدء لعبة جديدة...";
+
+        await wait(300);
+
+        gameStarted = true;
+
+        addColor();
+
+        await showSequence();
+      }
+
+      /* =========================================
+   ضغط اللاعب على اللون
+========================================= */
+
+      function playerPressed(color) {
+        if (!gameStarted || !playerTurn) {
+          return;
+        }
+
+        /*
+       تشغيل الصوت
+    */
+
+        playSound(color);
+
+        /*
+       إضاءة الزر
+    */
+
+        const button = document.querySelector(`[data-color="${color}"]`);
+
+        button.classList.add("active");
+
+        setTimeout(function () {
+          button.classList.remove("active");
+        }, 150);
+
+        /*
+       إضافة اختيار اللاعب
+    */
+
+        playerSequence.push(color);
+
+        const currentIndex = playerSequence.length - 1;
+
+        /*
+       التحقق من الاختيار
+    */
+
+        if (playerSequence[currentIndex] !== sequence[currentIndex]) {
+          gameLost();
+
+          return;
+        }
+
+        /*
+       هل أكمل التسلسل؟
+    */
+
+        if (playerSequence.length === sequence.length) {
+          playerTurn = false;
+
+          /*
+           تحديث أفضل نتيجة
+        */
+
+          if (round > best) {
+            best = round;
+
+            bestElement.textContent = best;
+
+            localStorage.setItem("simonBest", best);
+          }
+
+          statusElement.textContent = "✅ ممتاز! الجولة التالية...";
+
+          setTimeout(async function () {
+            if (!gameStarted) {
+              return;
+            }
+
+            addColor();
+
+            await showSequence();
+          }, 900);
+        }
+      }
+
+      /* =========================================
+   خسارة اللعبة
+========================================= */
+
+      function gameLost() {
+        gameStarted = false;
+
+        playerTurn = false;
+
+        colorButtons.forEach(function (button) {
+          button.classList.add("disabled");
+        });
+
+        statusElement.textContent = "❌ تسلسل خاطئ!";
+
+        messageTitle.textContent = "💥 انتهت اللعبة";
+
+        messageText.textContent = "وصلت إلى الجولة " + round + " 🧠";
+
+        message.style.display = "block";
+
+        /*
+       أفضل نتيجة
+    */
+
+        if (round > best) {
+          best = round;
+
+          bestElement.textContent = best;
+
+          localStorage.setItem("simonBest", best);
+        }
+      }
+
+      /* =========================================
+   الضغط على أزرار الألوان
+========================================= */
+
+      colorButtons.forEach(function (button) {
+        button.addEventListener("click", function () {
+          const color = button.dataset.color;
+
+          playerPressed(color);
+        });
+      });
+
+      /* =========================================
+   أزرار التحكم
+========================================= */
+
+      startButton.addEventListener("click", function () {
+        startGame();
+      });
+
+      restartButton.addEventListener("click", function () {
+        restartGame();
+      });
+
+      /* =========================================
+   تشغيل اللعبة
+========================================= */
+
+      statusElement.textContent = "اضغط «ابدأ اللعبة» للبدء 🎮";
+    </script>
+  </body>
+</html>

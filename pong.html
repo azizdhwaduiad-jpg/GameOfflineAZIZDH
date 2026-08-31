@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Pong - Offline Games</title>
+
+    <style>
+      * {
+        box-sizing: border-box;
+        user-select: none;
+      }
+
+      body {
+        margin: 0;
+
+        min-height: 100vh;
+
+        background: #0f172a;
+
+        color: white;
+
+        font-family: Arial, sans-serif;
+
+        display: flex;
+
+        justify-content: center;
+
+        align-items: center;
+      }
+
+      .container {
+        width: 100%;
+
+        max-width: 900px;
+
+        padding: 20px;
+
+        text-align: center;
+      }
+
+      h1 {
+        margin: 0 0 15px;
+
+        font-size: 38px;
+      }
+
+      .score {
+        display: flex;
+
+        justify-content: center;
+
+        align-items: center;
+
+        gap: 70px;
+
+        margin-bottom: 15px;
+
+        font-size: 22px;
+
+        font-weight: bold;
+      }
+
+      .score span {
+        color: #38bdf8;
+
+        font-size: 32px;
+      }
+
+      #game {
+        display: block;
+
+        width: 700px;
+        height: 430px;
+
+        max-width: 100%;
+
+        margin: auto;
+
+        background: #000;
+
+        border: 4px solid #334155;
+        border-radius: 12px;
+
+        touch-action: none;
+        cursor: crosshair;
+      }
+
+      .controls {
+        margin-top: 15px;
+
+        color: #cbd5e1;
+
+        font-size: 16px;
+      }
+
+      .buttons {
+        display: flex;
+
+        justify-content: center;
+
+        gap: 12px;
+
+        margin-top: 18px;
+      }
+
+      button {
+        border: none;
+
+        padding: 12px 22px;
+
+        border-radius: 9px;
+
+        color: white;
+
+        font-size: 16px;
+
+        cursor: pointer;
+      }
+
+      #restart {
+        background: #2563eb;
+      }
+
+      .back {
+        background: #475569;
+
+        text-decoration: none;
+
+        color: white;
+
+        padding: 12px 22px;
+
+        border-radius: 9px;
+
+        display: inline-block;
+      }
+
+      button:hover,
+      .back:hover {
+        opacity: 0.85;
+      }
+
+      #message {
+        display: none;
+
+        margin-top: 15px;
+
+        padding: 15px;
+
+        border-radius: 12px;
+
+        background: #1e293b;
+
+        border: 2px solid #22c55e;
+      }
+
+      #message h2 {
+        margin: 0 0 8px;
+
+        color: #4ade80;
+      }
+
+      /* الهاتف */
+
+      @media (max-width: 600px) {
+        .container {
+          padding: 10px;
+        }
+
+        h1 {
+          font-size: 30px;
+        }
+
+        .score {
+          gap: 40px;
+          font-size: 18px;
+        }
+
+        .score span {
+          font-size: 27px;
+        }
+
+        .controls {
+          font-size: 13px;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="container">
+      <h1>🏓 Pong</h1>
+
+      <div class="score">
+        <div>
+          اللاعب
+          <br />
+          <span id="playerScore">0</span>
+        </div>
+
+        <div>
+          الكمبيوتر
+          <br />
+          <span id="computerScore">0</span>
+        </div>
+      </div>
+
+      <canvas id="game" width="800" height="450"></canvas>
+
+      <div class="controls">
+        ⌨️ استخدم
+        <strong>↑ ↓</strong>
+        أو
+        <strong>W S</strong>
+        لتحريك المضرب
+      </div>
+
+      <div class="buttons">
+        <button id="restart" type="button">🔄 إعادة اللعب</button>
+
+        <a href="index.html" class="back"> ← العودة إلى الألعاب </a>
+      </div>
+
+      <div id="message">
+        <h2 id="messageTitle">🎉 مبروك!</h2>
+
+        <p id="messageText">انتهت اللعبة</p>
+      </div>
+    </div>
+
+    <script>
+      /* =========================================
+   Canvas
+========================================= */
+
+      const canvas = document.getElementById("game");
+
+      const ctx = canvas.getContext("2d");
+
+      /* =========================================
+   عناصر النقاط
+========================================= */
+
+      const playerScoreElement = document.getElementById("playerScore");
+
+      const computerScoreElement = document.getElementById("computerScore");
+
+      const restartButton = document.getElementById("restart");
+
+      const message = document.getElementById("message");
+
+      const messageTitle = document.getElementById("messageTitle");
+
+      const messageText = document.getElementById("messageText");
+
+      /* =========================================
+   إعدادات اللعبة
+========================================= */
+
+      const paddleWidth = 15;
+
+      const paddleHeight = 90;
+
+      const paddleSpeed = 7;
+
+      /* =========================================
+   اللاعب
+========================================= */
+
+      let player = {
+        x: 25,
+
+        y: canvas.height / 2 - paddleHeight / 2,
+
+        width: paddleWidth,
+
+        height: paddleHeight,
+
+        speed: paddleSpeed,
+      };
+
+      /* =========================================
+   الكمبيوتر
+========================================= */
+
+      let computer = {
+        x: canvas.width - 40,
+
+        y: canvas.height / 2 - paddleHeight / 2,
+
+        width: paddleWidth,
+
+        height: paddleHeight,
+
+        speed: 4.5,
+      };
+
+      /* =========================================
+   الكرة
+========================================= */
+
+      let ball = {
+        x: canvas.width / 2,
+
+        y: canvas.height / 2,
+
+        radius: 9,
+
+        speedX: 5,
+
+        speedY: 3,
+      };
+
+      /* =========================================
+   النقاط
+========================================= */
+
+      let playerScore = 0;
+
+      let computerScore = 0;
+
+      /* =========================================
+   اللعبة تعمل؟
+========================================= */
+
+      let gameRunning = true;
+
+      /* =========================================
+   أزرار لوحة المفاتيح
+========================================= */
+
+      const keys = {};
+
+      document.addEventListener("keydown", function (event) {
+        keys[event.key.toLowerCase()] = true;
+
+        /*
+           منع الصفحة من التحرك
+           عند الضغط على الأسهم
+        */
+
+        if (event.key === "ArrowUp" || event.key === "ArrowDown") {
+          event.preventDefault();
+        }
+      });
+
+      document.addEventListener("keyup", function (event) {
+        keys[event.key.toLowerCase()] = false;
+      });
+
+      /* =========================================
+   رسم المستطيل
+========================================= */
+
+      function drawRect(x, y, width, height) {
+        ctx.fillStyle = "#38bdf8";
+
+        ctx.fillRect(x, y, width, height);
+      }
+
+      /* =========================================
+   رسم الكرة
+========================================= */
+
+      function drawBall() {
+        ctx.beginPath();
+
+        ctx.arc(ball.x, ball.y, ball.radius, 0, Math.PI * 2);
+
+        ctx.fillStyle = "#f8fafc";
+
+        ctx.fill();
+
+        ctx.closePath();
+      }
+
+      /* =========================================
+   رسم الملعب
+========================================= */
+
+      function drawField() {
+        /*
+       الخلفية
+    */
+
+        ctx.fillStyle = "#111827";
+
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        /*
+       الخط الأوسط
+    */
+
+        ctx.strokeStyle = "#334155";
+
+        ctx.lineWidth = 4;
+
+        ctx.setLineDash([12, 12]);
+
+        ctx.beginPath();
+
+        ctx.moveTo(canvas.width / 2, 0);
+
+        ctx.lineTo(canvas.width / 2, canvas.height);
+
+        ctx.stroke();
+
+        ctx.setLineDash([]);
+
+        /*
+       المضارب
+    */
+
+        drawRect(player.x, player.y, player.width, player.height);
+
+        drawRect(computer.x, computer.y, computer.width, computer.height);
+
+        /*
+       الكرة
+    */
+
+        drawBall();
+      }
+
+      /* =========================================
+   تحريك اللاعب
+========================================= */
+
+      function movePlayer() {
+        if (keys["arrowup"] || keys["w"]) {
+          player.y -= player.speed;
+        }
+
+        if (keys["arrowdown"] || keys["s"]) {
+          player.y += player.speed;
+        }
+
+        /*
+       منع الخروج من الملعب
+    */
+
+        if (player.y < 0) {
+          player.y = 0;
+        }
+
+        if (player.y + player.height > canvas.height) {
+          player.y = canvas.height - player.height;
+        }
+      }
+
+      /* =========================================
+   حركة الكمبيوتر
+========================================= */
+
+      function moveComputer() {
+        /*
+       الكمبيوتر يتبع الكرة
+    */
+
+        const target = ball.y - computer.height / 2;
+
+        /*
+       حركة أبطأ من الكرة
+       حتى تكون اللعبة قابلة للفوز
+    */
+
+        if (computer.y < target) {
+          computer.y += computer.speed;
+        }
+
+        if (computer.y > target) {
+          computer.y -= computer.speed;
+        }
+
+        /*
+       حدود الملعب
+    */
+
+        if (computer.y < 0) {
+          computer.y = 0;
+        }
+
+        if (computer.y + computer.height > canvas.height) {
+          computer.y = canvas.height - computer.height;
+        }
+      }
+
+      /* =========================================
+   فحص اصطدام الكرة بالمضرب
+========================================= */
+
+      function paddleCollision(paddle) {
+        return (
+          ball.x - ball.radius < paddle.x + paddle.width &&
+          ball.x + ball.radius > paddle.x &&
+          ball.y - ball.radius < paddle.y + paddle.height &&
+          ball.y + ball.radius > paddle.y
+        );
+      }
+
+      /* =========================================
+   إعادة الكرة
+========================================= */
+
+      function resetBall(direction) {
+        ball.x = canvas.width / 2;
+
+        ball.y = canvas.height / 2;
+
+        /*
+       سرعة البداية
+    */
+
+        ball.speedX = 5 * direction;
+
+        ball.speedY = Math.random() * 4 - 2;
+      }
+
+      /* =========================================
+   تحديث الكرة
+========================================= */
+
+      function updateBall() {
+        ball.x += ball.speedX;
+
+        ball.y += ball.speedY;
+
+        /*
+       اصطدام أعلى وأسفل
+    */
+
+        if (ball.y - ball.radius <= 0) {
+          ball.y = ball.radius;
+
+          ball.speedY *= -1;
+        }
+
+        if (ball.y + ball.radius >= canvas.height) {
+          ball.y = canvas.height - ball.radius;
+
+          ball.speedY *= -1;
+        }
+
+        /*
+       اصطدام اللاعب
+    */
+
+        if (paddleCollision(player) && ball.speedX < 0) {
+          ball.x = player.x + player.width + ball.radius;
+
+          ball.speedX *= -1.08;
+
+          /*
+           تغيير زاوية الكرة
+           حسب مكان الاصطدام
+        */
+
+          const hitPosition =
+            (ball.y - (player.y + player.height / 2)) / (player.height / 2);
+
+          ball.speedY = hitPosition * 5;
+        }
+
+        /*
+       اصطدام الكمبيوتر
+    */
+
+        if (paddleCollision(computer) && ball.speedX > 0) {
+          ball.x = computer.x - ball.radius;
+
+          ball.speedX *= -1.08;
+
+          const hitPosition =
+            (ball.y - (computer.y + computer.height / 2)) /
+            (computer.height / 2);
+
+          ball.speedY = hitPosition * 5;
+        }
+
+        /*
+       الكرة خرجت من اليسار
+    */
+
+        if (ball.x < 0) {
+          computerScore++;
+
+          computerScoreElement.textContent = computerScore;
+
+          checkWinner();
+
+          if (gameRunning) {
+            resetBall(1);
+          }
+        }
+
+        /*
+       الكرة خرجت من اليمين
+    */
+
+        if (ball.x > canvas.width) {
+          playerScore++;
+
+          playerScoreElement.textContent = playerScore;
+
+          checkWinner();
+
+          if (gameRunning) {
+            resetBall(-1);
+          }
+        }
+      }
+
+      /* =========================================
+   فحص الفائز
+========================================= */
+
+      function checkWinner() {
+        /*
+       أول لاعب يصل إلى 5 يفوز
+    */
+
+        if (playerScore >= 5) {
+          endGame("🎉 لقد فزت!", "أحسنت! تغلبت على الكمبيوتر 🏆");
+        }
+
+        if (computerScore >= 5) {
+          endGame("😢 خسرت!", "حاول مرة أخرى وستفوز 💪");
+        }
+      }
+
+      /* =========================================
+   نهاية اللعبة
+========================================= */
+
+      function endGame(title, text) {
+        gameRunning = false;
+
+        messageTitle.textContent = title;
+
+        messageText.textContent = text;
+
+        message.style.display = "block";
+      }
+
+      /* =========================================
+   إعادة اللعبة
+========================================= */
+
+      function restartGame() {
+        playerScore = 0;
+
+        computerScore = 0;
+
+        playerScoreElement.textContent = "0";
+
+        computerScoreElement.textContent = "0";
+
+        player.y = canvas.height / 2 - paddleHeight / 2;
+
+        computer.y = canvas.height / 2 - paddleHeight / 2;
+
+        resetBall(Math.random() > 0.5 ? 1 : -1);
+
+        gameRunning = true;
+
+        message.style.display = "none";
+      }
+
+      restartButton.addEventListener("click", restartGame);
+
+      /* =========================================
+   حلقة اللعبة
+========================================= */
+
+      function gameLoop() {
+        if (gameRunning) {
+          movePlayer();
+
+          moveComputer();
+
+          updateBall();
+        }
+
+        drawField();
+
+        requestAnimationFrame(gameLoop);
+      }
+
+      /* =========================================
+   تشغيل اللعبة
+========================================= */
+
+      restartGame();
+
+      gameLoop();
+    </script>
+  </body>
+</html>

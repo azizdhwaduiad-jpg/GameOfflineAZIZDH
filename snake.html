@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Snake - Offline Games</title>
+
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+
+        display: flex;
+        justify-content: center;
+        align-items: center;
+
+        background: #111827;
+        color: white;
+
+        font-family: Arial, sans-serif;
+      }
+
+      .game {
+        text-align: center;
+      }
+
+      h1 {
+        font-size: 40px;
+        margin-bottom: 10px;
+      }
+
+      .score {
+        font-size: 22px;
+        margin-bottom: 20px;
+      }
+
+      canvas {
+        background: #000;
+        border: 4px solid #3b82f6;
+        border-radius: 10px;
+
+        max-width: 90vw;
+      }
+
+      button {
+        margin-top: 20px;
+
+        padding: 12px 25px;
+
+        border: none;
+        border-radius: 8px;
+
+        background: #3b82f6;
+        color: white;
+
+        font-size: 18px;
+        cursor: pointer;
+      }
+
+      button:hover {
+        background: #2563eb;
+      }
+
+      .back {
+        display: block;
+        margin-top: 15px;
+
+        color: #9ca3af;
+        text-decoration: none;
+      }
+
+      .back:hover {
+        color: white;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="game">
+      <h1>🐍 Snake</h1>
+
+      <div class="score">النقاط: <span id="score">0</span></div>
+
+      <canvas id="gameCanvas" width="400" height="400"></canvas>
+
+      <br />
+
+      <button onclick="restartGame()">🔄 إعادة اللعب</button>
+
+      <a class="back" href="index.html"> ← العودة إلى الألعاب </a>
+    </div>
+
+    <script>
+      // الحصول على Canvas
+      const canvas = document.getElementById("gameCanvas");
+      const ctx = canvas.getContext("2d");
+
+      // حجم كل مربع
+      const box = 20;
+
+      // الثعبان
+      let snake = [{ x: 200, y: 200 }];
+
+      // الطعام
+      let food = {
+        x: 100,
+        y: 100,
+      };
+
+      // اتجاه الحركة
+      let direction = "RIGHT";
+
+      // النقاط
+      let score = 0;
+
+      // حالة اللعبة
+      let gameOver = false;
+
+      // التحكم بلوحة المفاتيح
+      document.addEventListener("keydown", changeDirection);
+
+      function changeDirection(event) {
+        if (event.key === "ArrowUp" && direction !== "DOWN") {
+          direction = "UP";
+        }
+
+        if (event.key === "ArrowDown" && direction !== "UP") {
+          direction = "DOWN";
+        }
+
+        if (event.key === "ArrowLeft" && direction !== "RIGHT") {
+          direction = "LEFT";
+        }
+
+        if (event.key === "ArrowRight" && direction !== "LEFT") {
+          direction = "RIGHT";
+        }
+      }
+
+      // رسم اللعبة
+      function drawGame() {
+        if (gameOver) {
+          return;
+        }
+
+        // تنظيف الشاشة
+        ctx.fillStyle = "#000";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        // رسم الطعام
+        ctx.fillStyle = "red";
+
+        ctx.fillRect(food.x, food.y, box, box);
+
+        // تحديد الرأس الجديد
+        let head = {
+          x: snake[0].x,
+          y: snake[0].y,
+        };
+
+        if (direction === "UP") {
+          head.y -= box;
+        }
+
+        if (direction === "DOWN") {
+          head.y += box;
+        }
+
+        if (direction === "LEFT") {
+          head.x -= box;
+        }
+
+        if (direction === "RIGHT") {
+          head.x += box;
+        }
+
+        // الاصطدام بالحائط
+        if (
+          head.x < 0 ||
+          head.x >= canvas.width ||
+          head.y < 0 ||
+          head.y >= canvas.height
+        ) {
+          endGame();
+          return;
+        }
+
+        // إضافة الرأس
+        snake.unshift(head);
+
+        // هل أكل الطعام؟
+        if (head.x === food.x && head.y === food.y) {
+          score++;
+
+          document.getElementById("score").textContent = score;
+
+          createFood();
+        } else {
+          // حذف آخر جزء من الثعبان
+          snake.pop();
+        }
+
+        // رسم الثعبان
+        for (let i = 0; i < snake.length; i++) {
+          ctx.fillStyle = i === 0 ? "#3b82f6" : "#60a5fa";
+
+          ctx.fillRect(snake[i].x, snake[i].y, box - 1, box - 1);
+        }
+      }
+
+      // إنشاء الطعام
+      function createFood() {
+        food.x = Math.floor(Math.random() * (canvas.width / box)) * box;
+
+        food.y = Math.floor(Math.random() * (canvas.height / box)) * box;
+      }
+
+      // نهاية اللعبة
+      function endGame() {
+        gameOver = true;
+
+        alert("انتهت اللعبة! نقاطك: " + score);
+      }
+
+      // إعادة اللعبة
+      function restartGame() {
+        snake = [{ x: 200, y: 200 }];
+
+        food = {
+          x: 100,
+          y: 100,
+        };
+
+        direction = "RIGHT";
+
+        score = 0;
+
+        gameOver = false;
+
+        document.getElementById("score").textContent = "0";
+      }
+
+      // تشغيل اللعبة
+      setInterval(drawGame, 120);
+    </script>
+  </body>
+</html>

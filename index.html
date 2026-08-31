@@ -1,0 +1,871 @@
+```html
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Offline Games | ألعاب بدون إنترنت</title>
+
+    <link rel="stylesheet" href="style.css" />
+
+    <style>
+      /* ================================
+       تحسينات احترافية للصفحة الرئيسية
+       لا تؤثر على ملفات الألعاب
+    ================================= */
+
+      :root {
+        --primary: #6366f1;
+        --primary-dark: #4f46e5;
+        --secondary: #8b5cf6;
+        --dark: #0f172a;
+        --dark-2: #1e293b;
+        --text: #e2e8f0;
+        --muted: #94a3b8;
+        --card: rgba(30, 41, 59, 0.75);
+        --border: rgba(255, 255, 255, 0.08);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: radial-gradient(
+            circle at 10% 10%,
+            rgba(99, 102, 241, 0.15),
+            transparent 30%
+          ),
+          radial-gradient(
+            circle at 90% 20%,
+            rgba(139, 92, 246, 0.12),
+            transparent 30%
+          ),
+          linear-gradient(135deg, #020617, #0f172a 50%, #111827);
+        color: var(--text);
+        font-family: Arial, Tahoma, sans-serif;
+      }
+
+      /* HEADER */
+
+      header {
+        position: sticky;
+        top: 0;
+        z-index: 1000;
+
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+
+        padding: 18px 7%;
+
+        background: rgba(2, 6, 23, 0.82);
+        backdrop-filter: blur(18px);
+        -webkit-backdrop-filter: blur(18px);
+
+        border-bottom: 1px solid var(--border);
+      }
+
+      .logo {
+        font-size: 24px;
+        font-weight: 800;
+        color: white;
+        letter-spacing: 0.3px;
+      }
+
+      nav {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      nav a {
+        color: #cbd5e1;
+        text-decoration: none;
+        padding: 10px 16px;
+        border-radius: 10px;
+        transition: 0.25s ease;
+      }
+
+      nav a:hover {
+        color: white;
+        background: rgba(99, 102, 241, 0.18);
+        transform: translateY(-2px);
+      }
+
+      /* MAIN */
+
+      main {
+        width: min(1200px, 92%);
+        margin: auto;
+      }
+
+      /* HERO */
+
+      .hero {
+        position: relative;
+        overflow: hidden;
+
+        margin: 45px 0 35px;
+        padding: 70px 35px;
+
+        text-align: center;
+
+        border: 1px solid var(--border);
+        border-radius: 28px;
+
+        background: linear-gradient(
+          135deg,
+          rgba(99, 102, 241, 0.18),
+          rgba(139, 92, 246, 0.08)
+        );
+
+        box-shadow: 0 25px 70px rgba(0, 0, 0, 0.35),
+          inset 0 1px rgba(255, 255, 255, 0.05);
+      }
+
+      .hero::before {
+        content: "";
+        position: absolute;
+
+        width: 250px;
+        height: 250px;
+
+        top: -120px;
+        right: -100px;
+
+        background: rgba(99, 102, 241, 0.2);
+        filter: blur(70px);
+        border-radius: 50%;
+      }
+
+      .hero::after {
+        content: "";
+        position: absolute;
+
+        width: 220px;
+        height: 220px;
+
+        bottom: -120px;
+        left: -80px;
+
+        background: rgba(139, 92, 246, 0.18);
+        filter: blur(70px);
+        border-radius: 50%;
+      }
+
+      .hero h1 {
+        position: relative;
+        z-index: 1;
+
+        margin: 20px 0 15px;
+
+        font-size: clamp(34px, 5vw, 58px);
+        line-height: 1.2;
+
+        color: white;
+      }
+
+      .hero > p {
+        position: relative;
+        z-index: 1;
+
+        max-width: 650px;
+        margin: 0 auto 28px;
+
+        color: var(--muted);
+        font-size: 18px;
+        line-height: 1.8;
+      }
+
+      .hero button {
+        position: relative;
+        z-index: 1;
+
+        border: 0;
+        cursor: pointer;
+
+        padding: 14px 30px;
+
+        border-radius: 12px;
+
+        background: linear-gradient(135deg, var(--primary), var(--secondary));
+
+        color: white;
+        font-size: 17px;
+        font-weight: bold;
+
+        box-shadow: 0 10px 30px rgba(99, 102, 241, 0.3);
+
+        transition: 0.25s ease;
+      }
+
+      .hero button:hover {
+        transform: translateY(-3px) scale(1.03);
+        box-shadow: 0 15px 35px rgba(99, 102, 241, 0.45);
+      }
+
+      /* SEARCH */
+
+      .search-section {
+        position: relative;
+        z-index: 2;
+
+        max-width: 650px;
+        margin: 0 auto;
+        padding: 20px;
+
+        border-radius: 18px;
+
+        background: rgba(15, 23, 42, 0.7);
+        border: 1px solid var(--border);
+      }
+
+      .search-section h2 {
+        margin: 0 0 14px;
+        color: white;
+        font-size: 21px;
+      }
+
+      #search {
+        width: 100%;
+
+        padding: 15px 18px;
+
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 12px;
+
+        outline: none;
+
+        background: rgba(255, 255, 255, 0.06);
+        color: white;
+
+        font-size: 16px;
+
+        transition: 0.25s ease;
+      }
+
+      #search::placeholder {
+        color: #64748b;
+      }
+
+      #search:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.12);
+      }
+
+      /* GAMES */
+
+      .games {
+        padding: 25px 0 60px;
+      }
+
+      .games > h2 {
+        margin-bottom: 8px;
+
+        color: white;
+        font-size: 32px;
+      }
+
+      #no-results {
+        display: none;
+
+        padding: 18px;
+
+        text-align: center;
+
+        color: #fca5a5;
+
+        background: rgba(127, 29, 29, 0.18);
+        border: 1px solid rgba(248, 113, 113, 0.15);
+        border-radius: 14px;
+      }
+
+      .games-container {
+        display: grid;
+
+        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+
+        gap: 20px;
+
+        margin-top: 25px;
+      }
+
+      /* GAME CARD */
+
+      .game-card {
+        position: relative;
+        overflow: hidden;
+
+        padding: 25px 20px;
+
+        text-align: center;
+
+        background: var(--card);
+
+        border: 1px solid var(--border);
+        border-radius: 20px;
+
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
+
+        transition: transform 0.3s ease, border-color 0.3s ease,
+          box-shadow 0.3s ease;
+      }
+
+      .game-card::before {
+        content: "";
+
+        position: absolute;
+
+        top: 0;
+        left: 0;
+        right: 0;
+
+        height: 3px;
+
+        background: linear-gradient(90deg, var(--primary), var(--secondary));
+
+        opacity: 0;
+
+        transition: 0.3s ease;
+      }
+
+      .game-card:hover {
+        transform: translateY(-8px);
+
+        border-color: rgba(99, 102, 241, 0.4);
+
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3),
+          0 0 25px rgba(99, 102, 241, 0.08);
+      }
+
+      .game-card:hover::before {
+        opacity: 1;
+      }
+
+      .game-icon {
+        display: flex;
+
+        justify-content: center;
+        align-items: center;
+
+        width: 75px;
+        height: 75px;
+
+        margin: 0 auto 15px;
+
+        border-radius: 20px;
+
+        background: linear-gradient(
+          135deg,
+          rgba(99, 102, 241, 0.18),
+          rgba(139, 92, 246, 0.12)
+        );
+
+        border: 1px solid rgba(255, 255, 255, 0.08);
+
+        font-size: 38px;
+
+        transition: 0.3s ease;
+      }
+
+      .game-card:hover .game-icon {
+        transform: scale(1.1) rotate(3deg);
+      }
+
+      .game-card h3 {
+        margin: 10px 0;
+
+        color: white;
+
+        font-size: 21px;
+        text-transform: capitalize;
+      }
+
+      .game-card p {
+        min-height: 45px;
+
+        margin: 0 0 18px;
+
+        color: var(--muted);
+
+        font-size: 14px;
+        line-height: 1.6;
+      }
+
+      .game-card a {
+        display: inline-block;
+
+        width: 100%;
+
+        padding: 11px 15px;
+
+        border-radius: 10px;
+
+        background: rgba(99, 102, 241, 0.12);
+
+        border: 1px solid rgba(99, 102, 241, 0.18);
+
+        color: #c7d2fe;
+
+        text-decoration: none;
+
+        font-weight: bold;
+
+        transition: 0.25s ease;
+      }
+
+      .game-card a:hover {
+        background: linear-gradient(135deg, var(--primary), var(--secondary));
+
+        color: white;
+
+        transform: translateY(-2px);
+      }
+
+      /* FOOTER */
+
+      footer {
+        margin-top: 20px;
+        padding: 30px 20px;
+
+        text-align: center;
+
+        background: rgba(2, 6, 23, 0.7);
+
+        border-top: 1px solid var(--border);
+
+        color: #64748b;
+      }
+
+      footer p {
+        margin: 0;
+      }
+
+      /* MOBILE */
+
+      @media (max-width: 700px) {
+        header {
+          padding: 15px 5%;
+
+          flex-direction: column;
+          gap: 12px;
+        }
+
+        .logo {
+          font-size: 21px;
+        }
+
+        nav {
+          width: 100%;
+          justify-content: center;
+          flex-wrap: wrap;
+        }
+
+        nav a {
+          padding: 8px 12px;
+          font-size: 14px;
+        }
+
+        .hero {
+          margin-top: 25px;
+          padding: 45px 18px;
+          border-radius: 20px;
+        }
+
+        .hero h1 {
+          font-size: 34px;
+        }
+
+        .hero > p {
+          font-size: 15px;
+        }
+
+        .games-container {
+          grid-template-columns: repeat(2, 1fr);
+          gap: 12px;
+        }
+
+        .game-card {
+          padding: 18px 12px;
+          border-radius: 16px;
+        }
+
+        .game-icon {
+          width: 60px;
+          height: 60px;
+          font-size: 30px;
+        }
+
+        .game-card h3 {
+          font-size: 17px;
+        }
+
+        .game-card p {
+          font-size: 12px;
+        }
+
+        .game-card a {
+          font-size: 13px;
+          padding: 9px;
+        }
+      }
+
+      @media (max-width: 420px) {
+        .games-container {
+          grid-template-columns: 1fr;
+        }
+
+        .game-card p {
+          min-height: auto;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <!-- ================= HEADER ================= -->
+
+    <header>
+      <div class="logo">🎮 Offline Games\AZIZ-DH</div>
+
+      <nav>
+        <a href="#">الرئيسية</a>
+        <a href="#games">الألعاب</a>
+        <a href="#about">حول الموقع</a>
+      </nav>
+    </header>
+
+    <!-- ================= MAIN ================= -->
+
+    <main>
+      <!-- HERO -->
+
+      <section class="hero">
+        <!-- SEARCH -->
+
+        <section class="search-section">
+          <h2>🎮 ابحث عن لعبة</h2>
+
+          <input
+            type="text"
+            id="search"
+            placeholder="اكتب اسم اللعبة..."
+            autocomplete="off"
+          />
+        </section>
+
+        <h1>🎮 العب بدون إنترنت</h1>
+
+        <p>
+          مجموعة من الألعاب الخفيفة التي يمكنك لعبها حتى عند انقطاع الإنترنت.
+        </p>
+
+        <button
+          type="button"
+          onclick="document.getElementById('games').scrollIntoView({behavior:'smooth'})"
+        >
+          ابدأ اللعب
+        </button>
+      </section>
+
+      <!-- GAMES -->
+
+      <section class="games" id="games">
+        <h2>🔥 الألعاب</h2>
+
+        <p id="no-results">🔍 لم يتم العثور على لعبة بهذا الاسم.</p>
+
+        <div class="games-container">
+          <!-- Snake -->
+
+          <div class="game-card">
+            <div class="game-icon">🐍</div>
+
+            <h3>Snake</h3>
+
+            <p>لعبة الثعبان الكلاسيكية</p>
+
+            <a href="snake.html"> العب الآن </a>
+          </div>
+
+          <!-- XO -->
+
+          <div class="game-card">
+            <div class="game-icon">❌⭕</div>
+
+            <h3>XO</h3>
+
+            <p>لعبة إكس أو</p>
+
+            <a href="XO.html"> العب الآن </a>
+          </div>
+
+          <!-- Tetris -->
+
+          <div class="game-card">
+            <div class="game-icon">🧱</div>
+
+            <h3>Tetris</h3>
+
+            <p>رتب القطع وحطم الخطوط</p>
+
+            <a href="tetris.html"> العب الآن </a>
+          </div>
+
+          <!-- Car Game -->
+
+          <div class="game-card">
+            <div class="game-icon">🚗</div>
+
+            <h3>Car Game</h3>
+
+            <p>قد سيارتك وتجنب العقبات</p>
+
+            <a href="car.html"> العب الآن </a>
+          </div>
+
+          <!-- Shooting -->
+
+          <div class="game-card">
+            <div class="game-icon">🎯</div>
+
+            <h3>Shooting</h3>
+
+            <p>صوب وأطلق النار على الأهداف</p>
+
+            <a href="shooting.html"> العب الآن </a>
+          </div>
+
+          <!-- Memory -->
+
+          <div class="game-card">
+            <div class="game-icon">🧠</div>
+
+            <h3>Memory</h3>
+
+            <p>اختبر ذاكرتك واعثر على الأزواج</p>
+
+            <a href="memory.html"> العب الآن </a>
+          </div>
+
+          <!-- Pong -->
+
+          <div class="game-card">
+            <div class="game-icon">🎾</div>
+
+            <h3>pong</h3>
+
+            <p>بينق بونق</p>
+
+            <a href="pong.html"> العب الآن </a>
+          </div>
+
+          <!-- Breakout -->
+
+          <div class="game-card">
+            <div class="game-icon">💣</div>
+
+            <h3>breakout</h3>
+
+            <p>فجر الحواجز</p>
+
+            <a href="breakout.html"> العب الآن </a>
+          </div>
+
+          <!-- Flappy -->
+
+          <div class="game-card">
+            <div class="game-icon">🐦</div>
+
+            <h3>flappy</h3>
+
+            <p>تجنب الحواجز</p>
+
+            <a href="flappy.html"> العب الآن </a>
+          </div>
+
+          <!-- Space Invaders -->
+
+          <div class="game-card">
+            <div class="game-icon">👾</div>
+
+            <h3>space Invaders</h3>
+
+            <p>هم على وشك الاحتلال، دمرهم</p>
+
+            <a href="space.html"> العب الآن </a>
+          </div>
+
+          <!-- Minesweeper -->
+
+          <div class="game-card">
+            <div class="game-icon">🔎</div>
+
+            <h3>minesweeper</h3>
+
+            <p>هناك متفجرات</p>
+
+            <a href="minesweeper.html"> العب الآن </a>
+          </div>
+
+          <!-- 2048 -->
+
+          <div class="game-card">
+            <div class="game-icon">1️⃣</div>
+
+            <h3>2048</h3>
+
+            <p>اجمع الأرقام</p>
+
+            <a href="2048.html"> العب الآن </a>
+          </div>
+
+          <!-- Dodge -->
+
+          <div class="game-card">
+            <div class="game-icon">🚧</div>
+
+            <h3>dodge</h3>
+
+            <p>تجنب العقبات</p>
+
+            <a href="dodge.html"> العب الآن </a>
+          </div>
+
+          <!-- Sudoku -->
+
+          <div class="game-card">
+            <div class="game-icon">🧩</div>
+
+            <h3>sudoku</h3>
+
+            <p>اختبر نفسك</p>
+
+            <a href="sudoku.html"> العب الآن </a>
+          </div>
+
+          <!-- Simon -->
+
+          <div class="game-card">
+            <div class="game-icon">🎨</div>
+
+            <h3>simon</h3>
+
+            <p>اتبع الإيقاع</p>
+
+            <a href="simon.html"> العب الآن </a>
+          </div>
+
+          <!-- Whack-a-Mole -->
+
+          <div class="game-card">
+            <div class="game-icon">🐹</div>
+
+            <h3>Whack-a-Mole</h3>
+
+            <p>اتبع الهدف</p>
+
+            <a href="whack.html"> العب الآن </a>
+          </div>
+
+          <!-- Hangman -->
+
+          <div class="game-card">
+            <div class="game-icon">🧍‍♂️</div>
+
+            <h3>hangman</h3>
+
+            <p>الرجل المشنوق</p>
+
+            <a href="hangman.html"> العب الآن </a>
+          </div>
+
+          <!-- Balloons -->
+
+          <div class="game-card">
+            <div class="game-icon">🎈</div>
+
+            <h3>balloons</h3>
+
+            <p>فرقعة البالونات</p>
+
+            <a href="balloons.html"> العب الآن </a>
+          </div>
+
+          <!-- Racing -->
+
+          <div class="game-card">
+            <div class="game-icon">🏎️</div>
+
+            <h3>racing</h3>
+
+            <p>سباق وكن الأول</p>
+
+            <a href="racing.html"> العب الآن </a>
+          </div>
+
+          <!-- Space 2 -->
+
+          <div class="game-card">
+            <div class="game-icon">🌌</div>
+
+            <h3>stare</h3>
+
+            <p>اجمع النجوم</p>
+
+            <a href="space2.html"> العب الآن </a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ================= FOOTER ================= -->
+
+    <footer id="about">
+      <p>© 2026 Offline Games - جميع الحقوق محفوظة</p>
+    </footer>
+
+    <!-- ================= SEARCH SCRIPT ================= -->
+
+    <script>
+      const search = document.getElementById("search");
+
+      const gameCards = document.querySelectorAll(".game-card");
+
+      const noResults = document.getElementById("no-results");
+
+      search.addEventListener("input", function () {
+        const searchText = search.value.toLowerCase().trim();
+
+        let found = false;
+
+        gameCards.forEach(function (card) {
+          const gameName = card.querySelector("h3").textContent.toLowerCase();
+
+          if (gameName.includes(searchText)) {
+            card.style.display = "block";
+
+            found = true;
+          } else {
+            card.style.display = "none";
+          }
+        });
+
+        if (!found && searchText !== "") {
+          noResults.style.display = "block";
+        } else {
+          noResults.style.display = "none";
+        }
+      });
+    </script>
+  </body>
+</html>
+```

@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>2048 - Offline Games</title>
+
+    <style>
+      * {
+        box-sizing: border-box;
+        user-select: none;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+
+        background: #0f172a;
+        color: white;
+
+        font-family: Arial, sans-serif;
+
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
+
+      .container {
+        width: 100%;
+        max-width: 520px;
+
+        padding: 18px;
+
+        text-align: center;
+      }
+
+      h1 {
+        margin: 0 0 12px;
+
+        font-size: 42px;
+        font-weight: bold;
+      }
+
+      .top {
+        display: flex;
+
+        justify-content: space-between;
+        align-items: center;
+
+        gap: 10px;
+
+        margin-bottom: 12px;
+      }
+
+      .description {
+        text-align: right;
+
+        color: #cbd5e1;
+
+        font-size: 14px;
+
+        line-height: 1.5;
+      }
+
+      .scores {
+        display: flex;
+
+        gap: 7px;
+      }
+
+      .score-box {
+        min-width: 82px;
+
+        padding: 7px 10px;
+
+        background: #1e293b;
+
+        border-radius: 8px;
+
+        font-size: 12px;
+      }
+
+      .score-box span {
+        display: block;
+
+        margin-top: 3px;
+
+        color: #38bdf8;
+
+        font-size: 19px;
+
+        font-weight: bold;
+      }
+
+      .game-board {
+        width: 100%;
+
+        aspect-ratio: 1 / 1;
+
+        padding: 10px;
+
+        background: #475569;
+
+        border-radius: 12px;
+
+        display: grid;
+
+        grid-template-columns: repeat(4, 1fr);
+
+        gap: 10px;
+
+        touch-action: none;
+      }
+
+      .cell {
+        background: #64748b;
+
+        border-radius: 8px;
+
+        display: flex;
+
+        justify-content: center;
+
+        align-items: center;
+
+        font-size: 35px;
+
+        font-weight: bold;
+
+        color: white;
+      }
+
+      .tile-2 {
+        background: #e2e8f0;
+        color: #1e293b;
+      }
+
+      .tile-4 {
+        background: #cbd5e1;
+        color: #1e293b;
+      }
+
+      .tile-8 {
+        background: #fb923c;
+      }
+
+      .tile-16 {
+        background: #f97316;
+      }
+
+      .tile-32 {
+        background: #ef4444;
+      }
+
+      .tile-64 {
+        background: #dc2626;
+      }
+
+      .tile-128 {
+        background: #eab308;
+        font-size: 30px;
+      }
+
+      .tile-256 {
+        background: #ca8a04;
+        font-size: 30px;
+      }
+
+      .tile-512 {
+        background: #16a34a;
+        font-size: 30px;
+      }
+
+      .tile-1024 {
+        background: #0891b2;
+        font-size: 25px;
+      }
+
+      .tile-2048 {
+        background: #7c3aed;
+        font-size: 25px;
+      }
+
+      .tile-super {
+        background: #db2777;
+        font-size: 22px;
+      }
+
+      .instructions {
+        margin-top: 13px;
+
+        color: #cbd5e1;
+
+        font-size: 14px;
+
+        line-height: 1.8;
+      }
+
+      .buttons {
+        display: flex;
+
+        justify-content: center;
+
+        gap: 10px;
+
+        margin-top: 16px;
+
+        flex-wrap: wrap;
+      }
+
+      button,
+      .back {
+        border: none;
+
+        padding: 11px 20px;
+
+        border-radius: 9px;
+
+        color: white;
+
+        font-size: 16px;
+
+        cursor: pointer;
+
+        text-decoration: none;
+      }
+
+      #restart {
+        background: #2563eb;
+      }
+
+      .back {
+        background: #475569;
+      }
+
+      button:hover,
+      .back:hover {
+        opacity: 0.85;
+      }
+
+      #message {
+        display: none;
+
+        margin-top: 15px;
+
+        padding: 14px;
+
+        background: #1e293b;
+
+        border: 2px solid #22c55e;
+
+        border-radius: 12px;
+      }
+
+      #message h2 {
+        margin: 0 0 7px;
+
+        color: #4ade80;
+      }
+
+      #message p {
+        margin: 5px;
+
+        color: #cbd5e1;
+      }
+
+      @media (max-width: 500px) {
+        .container {
+          padding: 10px;
+        }
+
+        h1 {
+          font-size: 35px;
+        }
+
+        .top {
+          align-items: flex-end;
+        }
+
+        .description {
+          font-size: 12px;
+        }
+
+        .score-box {
+          min-width: 68px;
+
+          padding: 6px;
+        }
+
+        .score-box span {
+          font-size: 17px;
+        }
+
+        .game-board {
+          padding: 7px;
+
+          gap: 7px;
+        }
+
+        .cell {
+          font-size: 27px;
+        }
+
+        .tile-128,
+        .tile-256,
+        .tile-512 {
+          font-size: 23px;
+        }
+
+        .tile-1024,
+        .tile-2048 {
+          font-size: 19px;
+        }
+
+        .tile-super {
+          font-size: 17px;
+        }
+
+        .instructions {
+          font-size: 12px;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="container">
+      <h1>2048</h1>
+
+      <div class="top">
+        <div class="description">
+          اجمع الأرقام المتشابهة<br />
+          وحاول الوصول إلى 2048 🎯
+        </div>
+
+        <div class="scores">
+          <div class="score-box">
+            النقاط
+
+            <span id="score"> 0 </span>
+          </div>
+
+          <div class="score-box">
+            الأفضل
+
+            <span id="best"> 0 </span>
+          </div>
+        </div>
+      </div>
+
+      <div id="gameBoard" class="game-board"></div>
+
+      <div class="instructions">
+        ⌨️ استخدم الأسهم
+        <strong>← ↑ ↓ →</strong>
+
+        <br />
+
+        📱 على الهاتف اسحب في الاتجاه الذي تريد التحرك فيه
+      </div>
+
+      <div class="buttons">
+        <button id="restart" type="button">🔄 لعبة جديدة</button>
+
+        <a href="index.html" class="back"> ← العودة إلى الألعاب </a>
+      </div>
+
+      <div id="message">
+        <h2 id="messageTitle">🎉 مبروك!</h2>
+
+        <p id="messageText">وصلت إلى 2048!</p>
+      </div>
+    </div>
+
+    <script>
+      /* =========================================
+   إعدادات اللعبة
+========================================= */
+
+      const SIZE = 4;
+
+      /* =========================================
+   عناصر الصفحة
+========================================= */
+
+      const gameBoard = document.getElementById("gameBoard");
+
+      const scoreElement = document.getElementById("score");
+
+      const bestElement = document.getElementById("best");
+
+      const restartButton = document.getElementById("restart");
+
+      const message = document.getElementById("message");
+
+      const messageTitle = document.getElementById("messageTitle");
+
+      const messageText = document.getElementById("messageText");
+
+      /* =========================================
+   بيانات اللعبة
+========================================= */
+
+      let board = [];
+
+      let score = 0;
+
+      let best = Number(localStorage.getItem("2048Best")) || 0;
+
+      let gameOver = false;
+
+      let won = false;
+
+      /* =========================================
+   اللمس
+========================================= */
+
+      let touchStartX = 0;
+
+      let touchStartY = 0;
+
+      /* =========================================
+   عرض أفضل نتيجة
+========================================= */
+
+      bestElement.textContent = best;
+
+      /* =========================================
+   إنشاء لوحة فارغة
+========================================= */
+
+      function createEmptyBoard() {
+        board = [];
+
+        for (let row = 0; row < SIZE; row++) {
+          board[row] = [];
+
+          for (let column = 0; column < SIZE; column++) {
+            board[row][column] = 0;
+          }
+        }
+      }
+
+      /* =========================================
+   خلية عشوائية
+========================================= */
+
+      function addRandomTile() {
+        const empty = [];
+
+        for (let row = 0; row < SIZE; row++) {
+          for (let column = 0; column < SIZE; column++) {
+            if (board[row][column] === 0) {
+              empty.push({
+                row: row,
+                column: column,
+              });
+            }
+          }
+        }
+
+        if (empty.length === 0) {
+          return;
+        }
+
+        const position = empty[Math.floor(Math.random() * empty.length)];
+
+        board[position.row][position.column] = Math.random() < 0.9 ? 2 : 4;
+      }
+
+      /* =========================================
+   إنشاء اللعبة
+========================================= */
+
+      function startGame() {
+        createEmptyBoard();
+
+        score = 0;
+
+        gameOver = false;
+
+        won = false;
+
+        scoreElement.textContent = "0";
+
+        message.style.display = "none";
+
+        addRandomTile();
+
+        addRandomTile();
+
+        drawBoard();
+      }
+
+      /* =========================================
+   رسم اللوحة
+========================================= */
+
+      function drawBoard() {
+        gameBoard.innerHTML = "";
+
+        for (let row = 0; row < SIZE; row++) {
+          for (let column = 0; column < SIZE; column++) {
+            const cell = document.createElement("div");
+
+            cell.className = "cell";
+
+            const value = board[row][column];
+
+            if (value !== 0) {
+              cell.textContent = value;
+
+              if (value <= 2048) {
+                cell.classList.add("tile-" + value);
+              } else {
+                cell.classList.add("tile-super");
+              }
+            }
+
+            gameBoard.appendChild(cell);
+          }
+        }
+      }
+
+      /* =========================================
+   دمج صف
+========================================= */
+
+      function mergeLine(line) {
+        /*
+       إزالة الخانات الفارغة
+    */
+
+        let numbers = line.filter(function (value) {
+          return value !== 0;
+        });
+
+        let result = [];
+
+        for (let i = 0; i < numbers.length; i++) {
+          if (i + 1 < numbers.length && numbers[i] === numbers[i + 1]) {
+            const merged = numbers[i] * 2;
+
+            result.push(merged);
+
+            score += merged;
+
+            i++;
+          } else {
+            result.push(numbers[i]);
+          }
+        }
+
+        while (result.length < SIZE) {
+          result.push(0);
+        }
+
+        return result;
+      }
+
+      /* =========================================
+   التحرك إلى اليسار
+========================================= */
+
+      function moveLeft() {
+        let moved = false;
+
+        for (let row = 0; row < SIZE; row++) {
+          const oldLine = [...board[row]];
+
+          const newLine = mergeLine(oldLine);
+
+          board[row] = newLine;
+
+          if (oldLine.join(",") !== newLine.join(",")) {
+            moved = true;
+          }
+        }
+
+        return moved;
+      }
+
+      /* =========================================
+   التحرك إلى اليمين
+========================================= */
+
+      function moveRight() {
+        let moved = false;
+
+        for (let row = 0; row < SIZE; row++) {
+          const oldLine = [...board[row]];
+
+          const reversed = [...oldLine].reverse();
+
+          const merged = mergeLine(reversed);
+
+          const newLine = [...merged].reverse();
+
+          board[row] = newLine;
+
+          if (oldLine.join(",") !== newLine.join(",")) {
+            moved = true;
+          }
+        }
+
+        return moved;
+      }
+
+      /* =========================================
+   التحرك إلى الأعلى
+========================================= */
+
+      function moveUp() {
+        let moved = false;
+
+        for (let column = 0; column < SIZE; column++) {
+          let oldColumn = [];
+
+          for (let row = 0; row < SIZE; row++) {
+            oldColumn.push(board[row][column]);
+          }
+
+          const newColumn = mergeLine(oldColumn);
+
+          for (let row = 0; row < SIZE; row++) {
+            board[row][column] = newColumn[row];
+          }
+
+          if (oldColumn.join(",") !== newColumn.join(",")) {
+            moved = true;
+          }
+        }
+
+        return moved;
+      }
+
+      /* =========================================
+   التحرك إلى الأسفل
+========================================= */
+
+      function moveDown() {
+        let moved = false;
+
+        for (let column = 0; column < SIZE; column++) {
+          let oldColumn = [];
+
+          for (let row = 0; row < SIZE; row++) {
+            oldColumn.push(board[row][column]);
+          }
+
+          const reversed = [...oldColumn].reverse();
+
+          const merged = mergeLine(reversed);
+
+          const newColumn = [...merged].reverse();
+
+          for (let row = 0; row < SIZE; row++) {
+            board[row][column] = newColumn[row];
+          }
+
+          if (oldColumn.join(",") !== newColumn.join(",")) {
+            moved = true;
+          }
+        }
+
+        return moved;
+      }
+
+      /* =========================================
+   تنفيذ الحركة
+========================================= */
+
+      function makeMove(direction) {
+        if (gameOver) {
+          return;
+        }
+
+        let moved = false;
+
+        if (direction === "left") {
+          moved = moveLeft();
+        } else if (direction === "right") {
+          moved = moveRight();
+        } else if (direction === "up") {
+          moved = moveUp();
+        } else if (direction === "down") {
+          moved = moveDown();
+        }
+
+        /*
+       إذا حدثت حركة
+    */
+
+        if (moved) {
+          addRandomTile();
+
+          updateScore();
+
+          drawBoard();
+
+          /*
+           فحص الوصول إلى 2048
+        */
+
+          checkWin();
+
+          /*
+           فحص نهاية اللعبة
+        */
+
+          if (!hasMoves()) {
+            endGame();
+          }
+        }
+      }
+
+      /* =========================================
+   تحديث النقاط
+========================================= */
+
+      function updateScore() {
+        scoreElement.textContent = score;
+
+        if (score > best) {
+          best = score;
+
+          bestElement.textContent = best;
+
+          localStorage.setItem("2048Best", best);
+        }
+      }
+
+      /* =========================================
+   فحص الفوز
+========================================= */
+
+      function checkWin() {
+        if (won) {
+          return;
+        }
+
+        for (let row = 0; row < SIZE; row++) {
+          for (let column = 0; column < SIZE; column++) {
+            if (board[row][column] >= 2048) {
+              won = true;
+
+              messageTitle.textContent = "🎉 مبروك!";
+
+              messageText.textContent = "لقد وصلت إلى 2048 🏆";
+
+              message.style.display = "block";
+
+              return;
+            }
+          }
+        }
+      }
+
+      /* =========================================
+   فحص إمكانية الحركة
+========================================= */
+
+      function hasMoves() {
+        /*
+       البحث عن خانة فارغة
+    */
+
+        for (let row = 0; row < SIZE; row++) {
+          for (let column = 0; column < SIZE; column++) {
+            if (board[row][column] === 0) {
+              return true;
+            }
+          }
+        }
+
+        /*
+       فحص الدمج أفقيًا
+    */
+
+        for (let row = 0; row < SIZE; row++) {
+          for (let column = 0; column < SIZE - 1; column++) {
+            if (board[row][column] === board[row][column + 1]) {
+              return true;
+            }
+          }
+        }
+
+        /*
+       فحص الدمج عموديًا
+    */
+
+        for (let row = 0; row < SIZE - 1; row++) {
+          for (let column = 0; column < SIZE; column++) {
+            if (board[row][column] === board[row + 1][column]) {
+              return true;
+            }
+          }
+        }
+
+        return false;
+      }
+
+      /* =========================================
+   نهاية اللعبة
+========================================= */
+
+      function endGame() {
+        gameOver = true;
+
+        messageTitle.textContent = "😢 انتهت اللعبة";
+
+        messageText.textContent = "لا توجد حركات أخرى. نتيجتك: " + score;
+
+        message.style.display = "block";
+      }
+
+      /* =========================================
+   لوحة المفاتيح
+========================================= */
+
+      document.addEventListener("keydown", function (event) {
+        let direction = null;
+
+        if (event.key === "ArrowLeft") {
+          direction = "left";
+        } else if (event.key === "ArrowRight") {
+          direction = "right";
+        } else if (event.key === "ArrowUp") {
+          direction = "up";
+        } else if (event.key === "ArrowDown") {
+          direction = "down";
+        }
+
+        if (direction !== null) {
+          event.preventDefault();
+
+          makeMove(direction);
+        }
+      });
+
+      /* =========================================
+   بداية لمس الشاشة
+========================================= */
+
+      gameBoard.addEventListener(
+        "touchstart",
+        function (event) {
+          const touch = event.touches[0];
+
+          touchStartX = touch.clientX;
+
+          touchStartY = touch.clientY;
+        },
+        {
+          passive: true,
+        }
+      );
+
+      /* =========================================
+   نهاية لمس الشاشة
+========================================= */
+
+      gameBoard.addEventListener(
+        "touchend",
+        function (event) {
+          const touch = event.changedTouches[0];
+
+          const deltaX = touch.clientX - touchStartX;
+
+          const deltaY = touch.clientY - touchStartY;
+
+          const minSwipe = 30;
+
+          if (Math.abs(deltaX) < minSwipe && Math.abs(deltaY) < minSwipe) {
+            return;
+          }
+
+          if (Math.abs(deltaX) > Math.abs(deltaY)) {
+            if (deltaX > 0) {
+              makeMove("right");
+            } else {
+              makeMove("left");
+            }
+          } else {
+            if (deltaY > 0) {
+              makeMove("down");
+            } else {
+              makeMove("up");
+            }
+          }
+        },
+        {
+          passive: true,
+        }
+      );
+
+      /* =========================================
+   زر إعادة اللعب
+========================================= */
+
+      restartButton.addEventListener("click", function () {
+        startGame();
+      });
+
+      /* =========================================
+   تشغيل اللعبة
+========================================= */
+
+      startGame();
+    </script>
+  </body>
+</html>

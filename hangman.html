@@ -1,0 +1,1034 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Hangman - Offline Games</title>
+
+    <style>
+      * {
+        box-sizing: border-box;
+        user-select: none;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+
+        background: #0f172a;
+        color: white;
+
+        font-family: Arial, sans-serif;
+
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
+
+      .container {
+        width: 100%;
+        max-width: 850px;
+
+        padding: 20px;
+
+        text-align: center;
+      }
+
+      h1 {
+        margin: 0 0 8px;
+
+        font-size: 38px;
+      }
+
+      .description {
+        color: #cbd5e1;
+
+        margin-bottom: 18px;
+
+        font-size: 14px;
+      }
+
+      .info {
+        display: flex;
+
+        justify-content: center;
+
+        gap: 10px;
+
+        margin-bottom: 18px;
+
+        flex-wrap: wrap;
+      }
+
+      .info-box {
+        min-width: 110px;
+
+        padding: 8px 15px;
+
+        background: #1e293b;
+
+        border-radius: 9px;
+
+        font-size: 14px;
+      }
+
+      .info-box span {
+        display: block;
+
+        margin-top: 4px;
+
+        color: #38bdf8;
+
+        font-size: 21px;
+
+        font-weight: bold;
+      }
+
+      .game {
+        width: min(760px, 100%);
+
+        margin: auto;
+
+        padding: 20px;
+
+        background: #1e293b;
+
+        border-radius: 16px;
+
+        border: 3px solid #334155;
+      }
+
+      .game-area {
+        display: flex;
+
+        justify-content: center;
+
+        align-items: center;
+
+        gap: 35px;
+
+        flex-wrap: wrap;
+      }
+
+      /* الرسم */
+
+      .drawing {
+        width: 280px;
+        height: 300px;
+
+        position: relative;
+
+        background: #020617;
+
+        border-radius: 12px;
+
+        border: 2px solid #334155;
+      }
+
+      .gallows {
+        position: absolute;
+
+        width: 150px;
+        height: 8px;
+
+        background: #94a3b8;
+
+        top: 30px;
+        right: 55px;
+      }
+
+      .gallows::before {
+        content: "";
+
+        position: absolute;
+
+        width: 8px;
+        height: 245px;
+
+        background: #94a3b8;
+
+        top: 0;
+        right: 0;
+      }
+
+      .gallows::after {
+        content: "";
+
+        position: absolute;
+
+        width: 100px;
+        height: 8px;
+
+        background: #94a3b8;
+
+        top: 245px;
+        right: -45px;
+      }
+
+      .rope {
+        position: absolute;
+
+        width: 5px;
+        height: 38px;
+
+        background: #f8fafc;
+
+        top: 38px;
+        right: 55px;
+      }
+
+      .head {
+        display: none;
+
+        position: absolute;
+
+        width: 55px;
+        height: 55px;
+
+        border: 5px solid #f8fafc;
+
+        border-radius: 50%;
+
+        top: 75px;
+        right: 29px;
+      }
+
+      .body {
+        display: none;
+
+        position: absolute;
+
+        width: 5px;
+        height: 85px;
+
+        background: #f8fafc;
+
+        top: 130px;
+        right: 55px;
+      }
+
+      .left-arm {
+        display: none;
+
+        position: absolute;
+
+        width: 5px;
+        height: 60px;
+
+        background: #f8fafc;
+
+        top: 145px;
+        right: 55px;
+
+        transform: rotate(45deg);
+
+        transform-origin: top;
+      }
+
+      .right-arm {
+        display: none;
+
+        position: absolute;
+
+        width: 5px;
+        height: 60px;
+
+        background: #f8fafc;
+
+        top: 145px;
+        right: 55px;
+
+        transform: rotate(-45deg);
+
+        transform-origin: top;
+      }
+
+      .left-leg {
+        display: none;
+
+        position: absolute;
+
+        width: 5px;
+        height: 70px;
+
+        background: #f8fafc;
+
+        top: 207px;
+        right: 55px;
+
+        transform: rotate(35deg);
+
+        transform-origin: top;
+      }
+
+      .right-leg {
+        display: none;
+
+        position: absolute;
+
+        width: 5px;
+        height: 70px;
+
+        background: #f8fafc;
+
+        top: 207px;
+        right: 55px;
+
+        transform: rotate(-35deg);
+
+        transform-origin: top;
+      }
+
+      /* الكلمة */
+
+      .word-area {
+        min-width: 300px;
+
+        max-width: 430px;
+      }
+
+      .word {
+        display: flex;
+
+        justify-content: center;
+
+        align-items: center;
+
+        gap: 8px;
+
+        flex-wrap: wrap;
+
+        direction: rtl;
+
+        margin: 20px 0;
+      }
+
+      .letter {
+        width: 38px;
+        height: 48px;
+
+        display: flex;
+
+        justify-content: center;
+
+        align-items: center;
+
+        border-bottom: 3px solid #38bdf8;
+
+        font-size: 25px;
+
+        font-weight: bold;
+      }
+
+      .keyboard {
+        display: flex;
+
+        justify-content: center;
+
+        flex-wrap: wrap;
+
+        gap: 6px;
+
+        direction: rtl;
+
+        margin-top: 20px;
+      }
+
+      .letter-button {
+        width: 42px;
+        height: 42px;
+
+        border: none;
+
+        border-radius: 7px;
+
+        background: #334155;
+
+        color: white;
+
+        font-size: 17px;
+
+        font-weight: bold;
+
+        cursor: pointer;
+      }
+
+      .letter-button:hover {
+        background: #475569;
+      }
+
+      .letter-button:disabled {
+        opacity: 0.35;
+
+        cursor: not-allowed;
+      }
+
+      .wrong {
+        background: #7f1d1d !important;
+      }
+
+      .correct {
+        background: #166534 !important;
+      }
+
+      #status {
+        min-height: 28px;
+
+        margin-top: 12px;
+
+        color: #cbd5e1;
+
+        font-weight: bold;
+      }
+
+      .buttons {
+        display: flex;
+
+        justify-content: center;
+
+        gap: 10px;
+
+        margin-top: 15px;
+
+        flex-wrap: wrap;
+      }
+
+      button.action,
+      .back {
+        border: none;
+
+        padding: 11px 20px;
+
+        border-radius: 9px;
+
+        color: white;
+
+        font-size: 15px;
+
+        cursor: pointer;
+
+        text-decoration: none;
+      }
+
+      #newGame {
+        background: #2563eb;
+      }
+
+      .back {
+        background: #475569;
+      }
+
+      button.action:hover,
+      .back:hover {
+        opacity: 0.85;
+      }
+
+      #message {
+        display: none;
+
+        margin: 15px auto 0;
+
+        padding: 14px;
+
+        max-width: 500px;
+
+        background: #1e293b;
+
+        border: 2px solid #22c55e;
+
+        border-radius: 12px;
+      }
+
+      #message h2 {
+        margin: 0 0 7px;
+
+        color: #4ade80;
+      }
+
+      #message p {
+        margin: 5px;
+
+        color: #cbd5e1;
+      }
+
+      @media (max-width: 650px) {
+        .container {
+          padding: 10px;
+        }
+
+        h1 {
+          font-size: 30px;
+        }
+
+        .game {
+          padding: 12px;
+        }
+
+        .game-area {
+          gap: 15px;
+        }
+
+        .drawing {
+          width: 240px;
+          height: 260px;
+        }
+
+        .word-area {
+          min-width: 100%;
+        }
+
+        .letter {
+          width: 32px;
+          height: 42px;
+
+          font-size: 21px;
+        }
+
+        .letter-button {
+          width: 36px;
+          height: 36px;
+
+          font-size: 15px;
+        }
+
+        .info-box {
+          min-width: 90px;
+
+          font-size: 12px;
+        }
+
+        .info-box span {
+          font-size: 18px;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="container">
+      <h1>📝 Hangman</h1>
+
+      <div class="description">اكتشف الكلمة السرية قبل انتهاء المحاولات!</div>
+
+      <div class="info">
+        <div class="info-box">
+          الأخطاء
+          <span id="mistakes">0 / 6</span>
+        </div>
+
+        <div class="info-box">
+          النقاط
+          <span id="score">0</span>
+        </div>
+
+        <div class="info-box">
+          الأفضل
+          <span id="best">0</span>
+        </div>
+      </div>
+
+      <div class="game">
+        <div class="game-area">
+          <div class="drawing">
+            <div class="gallows"></div>
+
+            <div class="rope"></div>
+
+            <div class="head" id="head"></div>
+
+            <div class="body" id="body"></div>
+
+            <div class="left-arm" id="leftArm"></div>
+
+            <div class="right-arm" id="rightArm"></div>
+
+            <div class="left-leg" id="leftLeg"></div>
+
+            <div class="right-leg" id="rightLeg"></div>
+          </div>
+
+          <div class="word-area">
+            <div id="word" class="word"></div>
+
+            <div id="keyboard" class="keyboard"></div>
+          </div>
+        </div>
+
+        <div id="status">اختر حرفًا للبدء 🎮</div>
+
+        <div class="buttons">
+          <button id="newGame" class="action">🔄 كلمة جديدة</button>
+
+          <a href="index.html" class="back"> ← العودة إلى الألعاب </a>
+        </div>
+
+        <div id="message">
+          <h2 id="messageTitle">🎉</h2>
+
+          <p id="messageText"></p>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      /* =========================================
+   الكلمات
+========================================= */
+
+      const words = [
+        "برمجة",
+        "حاسوب",
+        "انترنت",
+        "العاب",
+        "سيارة",
+        "مدرسة",
+        "كتاب",
+        "هاتف",
+        "كرة",
+        "مفتاح",
+        "شمس",
+        "قمر",
+        "بحر",
+        "جبل",
+        "حديقة",
+        "صديق",
+        "طائرة",
+        "مطار",
+        "مدينة",
+        "مكتبة",
+        "روبوت",
+        "ذكاء",
+        "موسيقى",
+        "فيلم",
+        "رياضة",
+        "مغامرة",
+        "برمجة",
+        "مستقبل",
+        "تكنولوجيا",
+        "كمبيوتر",
+      ];
+
+      /* =========================================
+   الحروف العربية
+========================================= */
+
+      const letters = [
+        "ا",
+        "ب",
+        "ت",
+        "ث",
+        "ج",
+        "ح",
+        "خ",
+        "د",
+        "ذ",
+        "ر",
+        "ز",
+        "س",
+        "ش",
+        "ص",
+        "ض",
+        "ط",
+        "ظ",
+        "ع",
+        "غ",
+        "ف",
+        "ق",
+        "ك",
+        "ل",
+        "م",
+        "ن",
+        "ه",
+        "و",
+        "ي",
+      ];
+
+      /* =========================================
+   عناصر الصفحة
+========================================= */
+
+      const wordElement = document.getElementById("word");
+
+      const keyboardElement = document.getElementById("keyboard");
+
+      const mistakesElement = document.getElementById("mistakes");
+
+      const scoreElement = document.getElementById("score");
+
+      const bestElement = document.getElementById("best");
+
+      const statusElement = document.getElementById("status");
+
+      const newGameButton = document.getElementById("newGame");
+
+      const message = document.getElementById("message");
+
+      const messageTitle = document.getElementById("messageTitle");
+
+      const messageText = document.getElementById("messageText");
+
+      /* =========================================
+   أجزاء الرسم
+========================================= */
+
+      const head = document.getElementById("head");
+
+      const body = document.getElementById("body");
+
+      const leftArm = document.getElementById("leftArm");
+
+      const rightArm = document.getElementById("rightArm");
+
+      const leftLeg = document.getElementById("leftLeg");
+
+      const rightLeg = document.getElementById("rightLeg");
+
+      /* =========================================
+   متغيرات اللعبة
+========================================= */
+
+      let currentWord = "";
+
+      let guessedLetters = [];
+
+      let mistakes = 0;
+
+      let score = 0;
+
+      let gameRunning = false;
+
+      /* =========================================
+   أفضل نتيجة
+========================================= */
+
+      let best = Number(localStorage.getItem("hangmanBest")) || 0;
+
+      bestElement.textContent = best;
+
+      /* =========================================
+   اختيار كلمة عشوائية
+========================================= */
+
+      function chooseWord() {
+        const index = Math.floor(Math.random() * words.length);
+
+        currentWord = words[index];
+      }
+
+      /* =========================================
+   إنشاء لوحة الحروف
+========================================= */
+
+      function createKeyboard() {
+        keyboardElement.innerHTML = "";
+
+        letters.forEach(function (letter) {
+          const button = document.createElement("button");
+
+          button.className = "letter-button";
+
+          button.textContent = letter;
+
+          button.dataset.letter = letter;
+
+          button.addEventListener("click", function () {
+            guessLetter(letter, button);
+          });
+
+          keyboardElement.appendChild(button);
+        });
+      }
+
+      /* =========================================
+   رسم الكلمة
+========================================= */
+
+      function drawWord() {
+        wordElement.innerHTML = "";
+
+        /*
+       إزالة المسافات من الكلمة
+       للتعامل مع الحروف فقط
+    */
+
+        for (const letter of currentWord) {
+          const element = document.createElement("div");
+
+          element.className = "letter";
+
+          if (guessedLetters.includes(letter)) {
+            element.textContent = letter;
+          } else {
+            element.textContent = "";
+          }
+
+          wordElement.appendChild(element);
+        }
+      }
+
+      /* =========================================
+   تخمين حرف
+========================================= */
+
+      function guessLetter(letter, button) {
+        if (!gameRunning) {
+          return;
+        }
+
+        /*
+       منع تكرار الحرف
+    */
+
+        if (guessedLetters.includes(letter)) {
+          return;
+        }
+
+        guessedLetters.push(letter);
+
+        button.disabled = true;
+
+        /*
+       الحرف موجود
+    */
+
+        if (currentWord.includes(letter)) {
+          button.classList.add("correct");
+
+          score++;
+
+          scoreElement.textContent = score;
+
+          statusElement.textContent = "✅ حرف صحيح!";
+
+          drawWord();
+
+          /*
+           تحديث أفضل نتيجة
+        */
+
+          if (score > best) {
+            best = score;
+
+            bestElement.textContent = best;
+
+            localStorage.setItem("hangmanBest", best);
+          }
+
+          checkWin();
+        } else {
+          /*
+           الحرف غير موجود
+        */
+
+          button.classList.add("wrong");
+
+          mistakes++;
+
+          mistakesElement.textContent = mistakes + " / 6";
+
+          statusElement.textContent = "❌ حرف خاطئ";
+
+          drawHangman();
+
+          if (mistakes >= 6) {
+            loseGame();
+          }
+        }
+      }
+
+      /* =========================================
+   رسم الرجل المشنوق
+========================================= */
+
+      function drawHangman() {
+        if (mistakes >= 1) {
+          head.style.display = "block";
+        }
+
+        if (mistakes >= 2) {
+          body.style.display = "block";
+        }
+
+        if (mistakes >= 3) {
+          leftArm.style.display = "block";
+        }
+
+        if (mistakes >= 4) {
+          rightArm.style.display = "block";
+        }
+
+        if (mistakes >= 5) {
+          leftLeg.style.display = "block";
+        }
+
+        if (mistakes >= 6) {
+          rightLeg.style.display = "block";
+        }
+      }
+
+      /* =========================================
+   التحقق من الفوز
+========================================= */
+
+      function checkWin() {
+        for (const letter of currentWord) {
+          if (!guessedLetters.includes(letter)) {
+            return;
+          }
+        }
+
+        winGame();
+      }
+
+      /* =========================================
+   الفوز
+========================================= */
+
+      function winGame() {
+        gameRunning = false;
+
+        statusElement.textContent = "🎉 لقد اكتشفت الكلمة!";
+
+        messageTitle.textContent = "🏆 مبروك!";
+
+        messageText.textContent =
+          "الكلمة هي: " + currentWord + " — نتيجتك: " + score;
+
+        message.style.display = "block";
+
+        disableKeyboard();
+      }
+
+      /* =========================================
+   الخسارة
+========================================= */
+
+      function loseGame() {
+        gameRunning = false;
+
+        drawWord();
+
+        /*
+       إظهار الكلمة كاملة
+    */
+
+        const wordLetters = wordElement.children;
+
+        for (let i = 0; i < currentWord.length; i++) {
+          wordLetters[i].textContent = currentWord[i];
+        }
+
+        statusElement.textContent = "💥 انتهت المحاولات";
+
+        messageTitle.textContent = "❌ خسرت!";
+
+        messageText.textContent = "الكلمة الصحيحة هي: " + currentWord;
+
+        message.style.display = "block";
+
+        disableKeyboard();
+      }
+
+      /* =========================================
+   تعطيل لوحة الحروف
+========================================= */
+
+      function disableKeyboard() {
+        const buttons = keyboardElement.querySelectorAll("button");
+
+        buttons.forEach(function (button) {
+          button.disabled = true;
+        });
+      }
+
+      /* =========================================
+   إعادة الرسم
+========================================= */
+
+      function resetHangman() {
+        head.style.display = "none";
+
+        body.style.display = "none";
+
+        leftArm.style.display = "none";
+
+        rightArm.style.display = "none";
+
+        leftLeg.style.display = "none";
+
+        rightLeg.style.display = "none";
+      }
+
+      /* =========================================
+   لعبة جديدة
+========================================= */
+
+      function newGame() {
+        currentWord = "";
+
+        guessedLetters = [];
+
+        mistakes = 0;
+
+        score = 0;
+
+        gameRunning = true;
+
+        mistakesElement.textContent = "0 / 6";
+
+        scoreElement.textContent = "0";
+
+        statusElement.textContent = "اختر حرفًا لمحاولة اكتشاف الكلمة 🔤";
+
+        message.style.display = "none";
+
+        resetHangman();
+
+        chooseWord();
+
+        createKeyboard();
+
+        drawWord();
+      }
+
+      /* =========================================
+   زر لعبة جديدة
+========================================= */
+
+      newGameButton.addEventListener("click", function () {
+        newGame();
+      });
+
+      /* =========================================
+   دعم لوحة مفاتيح الكمبيوتر
+========================================= */
+
+      document.addEventListener("keydown", function (event) {
+        if (!gameRunning) {
+          return;
+        }
+
+        const key = event.key.toLowerCase();
+
+        /*
+           البحث عن زر الحرف
+        */
+
+        const button = document.querySelector(
+          `.letter-button[data-letter="${key}"]`
+        );
+
+        if (button) {
+          guessLetter(key, button);
+        }
+      });
+
+      /* =========================================
+   تشغيل اللعبة
+========================================= */
+
+      newGame();
+    </script>
+  </body>
+</html>

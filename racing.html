@@ -1,0 +1,1003 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>سباق السيارات - Offline Games</title>
+
+    <style>
+      * {
+        box-sizing: border-box;
+        user-select: none;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+
+        background: #0f172a;
+        color: white;
+
+        font-family: Arial, sans-serif;
+
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
+
+      .container {
+        width: 100%;
+        max-width: 700px;
+
+        padding: 15px;
+
+        text-align: center;
+      }
+
+      h1 {
+        margin: 0 0 8px;
+        font-size: 34px;
+      }
+
+      .description {
+        color: #cbd5e1;
+        font-size: 14px;
+        margin-bottom: 12px;
+      }
+
+      .info {
+        display: flex;
+        justify-content: center;
+        gap: 10px;
+        margin-bottom: 12px;
+        flex-wrap: wrap;
+      }
+
+      .info-box {
+        min-width: 105px;
+
+        background: #1e293b;
+
+        border-radius: 8px;
+
+        padding: 7px 14px;
+
+        font-size: 13px;
+      }
+
+      .info-box span {
+        display: block;
+
+        margin-top: 3px;
+
+        color: #38bdf8;
+
+        font-size: 19px;
+
+        font-weight: bold;
+      }
+
+      /* منطقة السباق */
+
+      .game {
+        position: relative;
+
+        width: 420px;
+        height: 600px;
+
+        max-width: 100%;
+
+        margin: auto;
+
+        overflow: hidden;
+
+        background: #334155;
+
+        border-left: 7px solid #16a34a;
+        border-right: 7px solid #16a34a;
+
+        border-radius: 12px;
+
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
+      }
+
+      /* الطريق */
+
+      .road {
+        position: absolute;
+
+        inset: 0;
+
+        background: #3f3f46;
+
+        overflow: hidden;
+      }
+
+      /* خطوط الطريق */
+
+      .line {
+        position: absolute;
+
+        width: 7px;
+        height: 80px;
+
+        background: #f8fafc;
+
+        left: 50%;
+
+        transform: translateX(-50%);
+      }
+
+      .line1 {
+        top: -100px;
+      }
+
+      .line2 {
+        top: 100px;
+      }
+
+      .line3 {
+        top: 300px;
+      }
+
+      .line4 {
+        top: 500px;
+      }
+
+      /* حواف الطريق */
+
+      .road::before,
+      .road::after {
+        content: "";
+
+        position: absolute;
+
+        top: 0;
+        bottom: 0;
+
+        width: 5px;
+
+        background: #facc15;
+      }
+
+      .road::before {
+        left: 35px;
+      }
+
+      .road::after {
+        right: 35px;
+      }
+
+      /* السيارة */
+
+      .car {
+        position: absolute;
+
+        width: 58px;
+        height: 95px;
+
+        bottom: 35px;
+
+        left: 181px;
+
+        background: #ef4444;
+
+        border-radius: 12px;
+
+        border: 3px solid #991b1b;
+
+        z-index: 10;
+
+        box-shadow: 0 5px 10px rgba(0, 0, 0, 0.5);
+      }
+
+      .car::before {
+        content: "";
+
+        position: absolute;
+
+        width: 32px;
+        height: 35px;
+
+        top: 12px;
+        left: 50%;
+
+        transform: translateX(-50%);
+
+        background: #bfdbfe;
+
+        border-radius: 7px;
+
+        border: 2px solid #1e3a8a;
+      }
+
+      .car::after {
+        content: "";
+
+        position: absolute;
+
+        width: 40px;
+        height: 8px;
+
+        bottom: 13px;
+        left: 50%;
+
+        transform: translateX(-50%);
+
+        background: #7f1d1d;
+
+        border-radius: 5px;
+      }
+
+      /* عجلات السيارة */
+
+      .wheel {
+        position: absolute;
+
+        width: 10px;
+        height: 25px;
+
+        background: #020617;
+
+        border-radius: 4px;
+      }
+
+      .wheel.left1 {
+        left: -7px;
+        top: 17px;
+      }
+
+      .wheel.right1 {
+        right: -7px;
+        top: 17px;
+      }
+
+      .wheel.left2 {
+        left: -7px;
+        bottom: 17px;
+      }
+
+      .wheel.right2 {
+        right: -7px;
+        bottom: 17px;
+      }
+
+      /* سيارات الخصوم */
+
+      .enemy {
+        position: absolute;
+
+        width: 58px;
+        height: 95px;
+
+        top: -120px;
+
+        background: #3b82f6;
+
+        border-radius: 12px;
+
+        border: 3px solid #1e3a8a;
+
+        z-index: 8;
+      }
+
+      .enemy::before {
+        content: "";
+
+        position: absolute;
+
+        width: 32px;
+        height: 35px;
+
+        top: 12px;
+        left: 50%;
+
+        transform: translateX(-50%);
+
+        background: #bfdbfe;
+
+        border-radius: 7px;
+
+        border: 2px solid #1e3a8a;
+      }
+
+      .enemy::after {
+        content: "";
+
+        position: absolute;
+
+        width: 40px;
+        height: 8px;
+
+        bottom: 13px;
+        left: 50%;
+
+        transform: translateX(-50%);
+
+        background: #1e3a8a;
+
+        border-radius: 5px;
+      }
+
+      .enemy .wheel {
+        background: #020617;
+      }
+
+      /* شاشة البداية */
+
+      .overlay {
+        position: absolute;
+
+        inset: 0;
+
+        z-index: 20;
+
+        background: rgba(2, 6, 23, 0.82);
+
+        display: flex;
+
+        justify-content: center;
+
+        align-items: center;
+
+        flex-direction: column;
+
+        padding: 20px;
+      }
+
+      .overlay h2 {
+        margin: 0 0 10px;
+
+        font-size: 30px;
+      }
+
+      .overlay p {
+        color: #cbd5e1;
+
+        margin: 5px;
+      }
+
+      .overlay.hidden {
+        display: none;
+      }
+
+      /* الأزرار */
+
+      .buttons {
+        display: flex;
+
+        justify-content: center;
+
+        gap: 10px;
+
+        margin-top: 12px;
+
+        flex-wrap: wrap;
+      }
+
+      button,
+      .back {
+        border: none;
+
+        padding: 10px 18px;
+
+        border-radius: 8px;
+
+        color: white;
+
+        font-size: 15px;
+
+        cursor: pointer;
+
+        text-decoration: none;
+      }
+
+      #start {
+        background: #2563eb;
+      }
+
+      #restart {
+        background: #dc2626;
+      }
+
+      .back {
+        background: #475569;
+      }
+
+      button:hover,
+      .back:hover {
+        opacity: 0.85;
+      }
+
+      #status {
+        min-height: 24px;
+
+        margin-top: 10px;
+
+        color: #cbd5e1;
+
+        font-size: 13px;
+
+        font-weight: bold;
+      }
+
+      /* التحكم */
+
+      .controls {
+        margin-top: 10px;
+
+        color: #94a3b8;
+
+        font-size: 12px;
+      }
+
+      @media (max-width: 500px) {
+        .game {
+          width: 350px;
+          height: 520px;
+        }
+
+        .car,
+        .enemy {
+          width: 52px;
+          height: 85px;
+        }
+
+        .car {
+          left: 149px;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="container">
+      <h1>🏎️ سباق السيارات</h1>
+
+      <div class="description">
+        تجنب السيارات الأخرى وحاول الوصول إلى أعلى نتيجة!
+      </div>
+
+      <div class="info">
+        <div class="info-box">
+          النقاط
+          <span id="score">0</span>
+        </div>
+
+        <div class="info-box">
+          السرعة
+          <span id="speed">1</span>
+        </div>
+
+        <div class="info-box">
+          الأفضل
+          <span id="best">0</span>
+        </div>
+      </div>
+
+      <div id="game" class="game">
+        <div class="road">
+          <div class="line line1"></div>
+
+          <div class="line line2"></div>
+
+          <div class="line line3"></div>
+
+          <div class="line line4"></div>
+
+          <!-- سيارة اللاعب -->
+
+          <div id="player" class="car">
+            <div class="wheel left1"></div>
+            <div class="wheel right1"></div>
+
+            <div class="wheel left2"></div>
+            <div class="wheel right2"></div>
+          </div>
+
+          <!-- السيارات المنافسة -->
+
+          <div id="enemy1" class="enemy">
+            <div class="wheel left1"></div>
+            <div class="wheel right1"></div>
+
+            <div class="wheel left2"></div>
+            <div class="wheel right2"></div>
+          </div>
+
+          <div id="enemy2" class="enemy">
+            <div class="wheel left1"></div>
+            <div class="wheel right1"></div>
+
+            <div class="wheel left2"></div>
+            <div class="wheel right2"></div>
+          </div>
+        </div>
+
+        <!-- شاشة البداية -->
+
+        <div id="overlay" class="overlay">
+          <h2>🏎️ سباق السيارات</h2>
+
+          <p>استخدم الأسهم ← → للتحرك</p>
+
+          <p>تجنب السيارات!</p>
+
+          <button id="start">▶️ ابدأ السباق</button>
+        </div>
+      </div>
+
+      <div id="status">اضغط "ابدأ السباق" للبدء 🏁</div>
+
+      <div class="buttons">
+        <button id="restart">🔄 إعادة اللعب</button>
+
+        <a href="index.html" class="back"> ← العودة إلى الألعاب </a>
+      </div>
+
+      <div class="controls">
+        ⌨️ استخدم ← → للتحرك
+        <br />
+        📱 على الهاتف اسحب السيارة يمينًا ويسارًا
+      </div>
+    </div>
+
+    <script>
+      /* =========================================
+   العناصر
+========================================= */
+
+      const game = document.getElementById("game");
+
+      const player = document.getElementById("player");
+
+      const enemy1 = document.getElementById("enemy1");
+
+      const enemy2 = document.getElementById("enemy2");
+
+      const overlay = document.getElementById("overlay");
+
+      const startButton = document.getElementById("start");
+
+      const restartButton = document.getElementById("restart");
+
+      const scoreElement = document.getElementById("score");
+
+      const speedElement = document.getElementById("speed");
+
+      const bestElement = document.getElementById("best");
+
+      const statusElement = document.getElementById("status");
+
+      /* =========================================
+   المتغيرات
+========================================= */
+
+      let playerX = 181;
+
+      let enemy1Y = -150;
+
+      let enemy2Y = -400;
+
+      let enemy1X = 90;
+
+      let enemy2X = 260;
+
+      let score = 0;
+
+      let speed = 5;
+
+      let level = 1;
+
+      let gameRunning = false;
+
+      let animationId = null;
+
+      let roadPosition = 0;
+
+      let keys = {};
+
+      let touchStartX = null;
+
+      /* =========================================
+   أفضل نتيجة
+========================================= */
+
+      let best = Number(localStorage.getItem("racingBest")) || 0;
+
+      bestElement.textContent = best;
+
+      /* =========================================
+   الضغط على لوحة المفاتيح
+========================================= */
+
+      document.addEventListener("keydown", function (event) {
+        keys[event.key] = true;
+
+        if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+          event.preventDefault();
+        }
+      });
+
+      document.addEventListener("keyup", function (event) {
+        keys[event.key] = false;
+      });
+
+      /* =========================================
+   تحريك اللاعب
+========================================= */
+
+      function movePlayer() {
+        if (keys["ArrowLeft"]) {
+          playerX -= 6;
+        }
+
+        if (keys["ArrowRight"]) {
+          playerX += 6;
+        }
+
+        /*
+       منع السيارة من الخروج
+    */
+
+        const roadWidth = game.clientWidth;
+
+        const carWidth = player.offsetWidth;
+
+        const minX = 45;
+
+        const maxX = roadWidth - carWidth - 45;
+
+        if (playerX < minX) {
+          playerX = minX;
+        }
+
+        if (playerX > maxX) {
+          playerX = maxX;
+        }
+
+        player.style.left = playerX + "px";
+      }
+
+      /* =========================================
+   تحريك خطوط الطريق
+========================================= */
+
+      function moveRoad() {
+        roadPosition += speed;
+
+        if (roadPosition >= 200) {
+          roadPosition = 0;
+        }
+
+        const lines = document.querySelectorAll(".line");
+
+        lines.forEach(function (line, index) {
+          const start = [-100, 100, 300, 500][index];
+
+          let position = start + roadPosition;
+
+          if (position > 600) {
+            position -= 800;
+          }
+
+          line.style.top = position + "px";
+        });
+      }
+
+      /* =========================================
+   تحريك الخصوم
+========================================= */
+
+      function moveEnemies() {
+        enemy1Y += speed;
+
+        enemy2Y += speed;
+
+        /*
+       إذا خرجت السيارة الأولى
+    */
+
+        if (enemy1Y > game.clientHeight + 100) {
+          enemy1Y = -120 - Math.random() * 250;
+
+          enemy1X = randomLane();
+
+          score++;
+
+          updateScore();
+        }
+
+        /*
+       السيارة الثانية
+    */
+
+        if (enemy2Y > game.clientHeight + 100) {
+          enemy2Y = -250 - Math.random() * 250;
+
+          enemy2X = randomLane();
+
+          score++;
+
+          updateScore();
+        }
+
+        enemy1.style.top = enemy1Y + "px";
+
+        enemy1.style.left = enemy1X + "px";
+
+        enemy2.style.top = enemy2Y + "px";
+
+        enemy2.style.left = enemy2X + "px";
+      }
+
+      /* =========================================
+   اختيار مسار عشوائي
+========================================= */
+
+      function randomLane() {
+        const lanes = [55, 120, 185, 250, 315];
+
+        return lanes[Math.floor(Math.random() * lanes.length)];
+      }
+
+      /* =========================================
+   تحديث النقاط والسرعة
+========================================= */
+
+      function updateScore() {
+        scoreElement.textContent = score;
+
+        /*
+       كل 10 نقاط = مستوى جديد
+    */
+
+        level = Math.floor(score / 10) + 1;
+
+        speed = Math.min(12, 5 + (level - 1) * 0.7);
+
+        speedElement.textContent = level;
+
+        /*
+       أفضل نتيجة
+    */
+
+        if (score > best) {
+          best = score;
+
+          bestElement.textContent = best;
+
+          localStorage.setItem("racingBest", best);
+        }
+      }
+
+      /* =========================================
+   التحقق من الاصطدام
+========================================= */
+
+      function collision(element1, element2) {
+        const rect1 = element1.getBoundingClientRect();
+
+        const rect2 = element2.getBoundingClientRect();
+
+        const padding = 10;
+
+        return !(
+          rect1.right - padding < rect2.left + padding ||
+          rect1.left + padding > rect2.right - padding ||
+          rect1.bottom - padding < rect2.top + padding ||
+          rect1.top + padding > rect2.bottom - padding
+        );
+      }
+
+      /* =========================================
+   التحقق من الاصطدام
+========================================= */
+
+      function checkCollision() {
+        if (collision(player, enemy1)) {
+          endGame();
+
+          return true;
+        }
+
+        if (collision(player, enemy2)) {
+          endGame();
+
+          return true;
+        }
+
+        return false;
+      }
+
+      /* =========================================
+   الحلقة الرئيسية
+========================================= */
+
+      function gameLoop() {
+        if (!gameRunning) {
+          return;
+        }
+
+        movePlayer();
+
+        moveRoad();
+
+        moveEnemies();
+
+        if (checkCollision()) {
+          return;
+        }
+
+        animationId = requestAnimationFrame(gameLoop);
+      }
+
+      /* =========================================
+   بدء السباق
+========================================= */
+
+      function startGame() {
+        /*
+       إعادة القيم
+    */
+
+        score = 0;
+
+        level = 1;
+
+        speed = 5;
+
+        playerX = 181;
+
+        enemy1Y = -150;
+
+        enemy2Y = -400;
+
+        enemy1X = 90;
+
+        enemy2X = 260;
+
+        gameRunning = true;
+
+        /*
+       تحديث الشاشة
+    */
+
+        scoreElement.textContent = "0";
+
+        speedElement.textContent = "1";
+
+        player.style.left = playerX + "px";
+
+        enemy1.style.left = enemy1X + "px";
+
+        enemy1.style.top = enemy1Y + "px";
+
+        enemy2.style.left = enemy2X + "px";
+
+        enemy2.style.top = enemy2Y + "px";
+
+        overlay.classList.add("hidden");
+
+        statusElement.textContent = "🏁 السباق بدأ! تجنب السيارات!";
+
+        /*
+       بدء الحلقة
+    */
+
+        cancelAnimationFrame(animationId);
+
+        gameLoop();
+      }
+
+      /* =========================================
+   نهاية السباق
+========================================= */
+
+      function endGame() {
+        gameRunning = false;
+
+        cancelAnimationFrame(animationId);
+
+        statusElement.textContent = "💥 اصطدمت! انتهى السباق.";
+
+        overlay.classList.remove("hidden");
+
+        overlay.innerHTML = `
+
+        <h2>💥 انتهى السباق</h2>
+
+        <p>
+            نتيجتك: ${score}
+        </p>
+
+        <p>
+            المستوى: ${level}
+        </p>
+
+        <button id="playAgain">
+            🔄 العب مرة أخرى
+        </button>
+
+    `;
+
+        document
+          .getElementById("playAgain")
+          .addEventListener("click", startGame);
+
+        /*
+       تحديث أفضل نتيجة
+    */
+
+        if (score > best) {
+          best = score;
+
+          bestElement.textContent = best;
+
+          localStorage.setItem("racingBest", best);
+        }
+      }
+
+      /* =========================================
+   زر البداية
+========================================= */
+
+      startButton.addEventListener("click", startGame);
+
+      /* =========================================
+   زر إعادة اللعب
+========================================= */
+
+      restartButton.addEventListener("click", startGame);
+
+      /* =========================================
+   التحكم بالهاتف
+========================================= */
+
+      game.addEventListener(
+        "touchstart",
+        function (event) {
+          const touch = event.touches[0];
+
+          touchStartX = touch.clientX;
+        },
+        {
+          passive: true,
+        }
+      );
+
+      game.addEventListener(
+        "touchmove",
+        function (event) {
+          if (touchStartX === null || !gameRunning) {
+            return;
+          }
+
+          const touch = event.touches[0];
+
+          const difference = touch.clientX - touchStartX;
+
+          playerX += difference * 0.8;
+
+          touchStartX = touch.clientX;
+
+          movePlayer();
+        },
+        {
+          passive: true,
+        }
+      );
+
+      game.addEventListener("touchend", function () {
+        touchStartX = null;
+      });
+
+      /* =========================================
+   الحالة الأولية
+========================================= */
+
+      statusElement.textContent = "اضغط «ابدأ السباق» للبدء 🏁";
+    </script>
+  </body>
+</html>

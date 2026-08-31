@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Flappy Bird - Offline Games</title>
+
+    <style>
+      * {
+        box-sizing: border-box;
+        user-select: none;
+      }
+
+      body {
+        margin: 0;
+
+        min-height: 100vh;
+
+        background: #0f172a;
+
+        color: white;
+
+        font-family: Arial, sans-serif;
+
+        display: flex;
+
+        justify-content: center;
+
+        align-items: center;
+      }
+
+      .container {
+        width: 100%;
+
+        max-width: 600px;
+
+        padding: 15px;
+
+        text-align: center;
+      }
+
+      h1 {
+        margin: 0 0 12px;
+
+        font-size: 36px;
+      }
+
+      .score-box {
+        display: flex;
+
+        justify-content: center;
+
+        gap: 35px;
+
+        margin-bottom: 12px;
+
+        font-size: 18px;
+      }
+
+      .score-item {
+        background: #1e293b;
+
+        padding: 8px 20px;
+
+        border-radius: 10px;
+      }
+
+      .score-item span {
+        color: #38bdf8;
+
+        font-size: 24px;
+
+        font-weight: bold;
+      }
+
+      #game {
+        display: block;
+
+        width: 100%;
+
+        max-width: 400px;
+
+        height: auto;
+
+        margin: auto;
+
+        background: #7dd3fc;
+
+        border: 4px solid #334155;
+
+        border-radius: 12px;
+
+        touch-action: none;
+
+        cursor: pointer;
+      }
+
+      .controls {
+        margin-top: 12px;
+
+        color: #cbd5e1;
+
+        font-size: 15px;
+      }
+
+      .buttons {
+        display: flex;
+
+        justify-content: center;
+
+        align-items: center;
+
+        gap: 10px;
+
+        margin-top: 17px;
+
+        flex-wrap: wrap;
+      }
+
+      button,
+      .back {
+        border: none;
+
+        padding: 11px 20px;
+
+        border-radius: 9px;
+
+        color: white;
+
+        font-size: 16px;
+
+        cursor: pointer;
+
+        text-decoration: none;
+      }
+
+      #restart {
+        background: #2563eb;
+      }
+
+      .back {
+        background: #475569;
+      }
+
+      button:hover,
+      .back:hover {
+        opacity: 0.85;
+      }
+
+      #message {
+        display: none;
+
+        margin: 15px auto 0;
+
+        padding: 15px;
+
+        max-width: 450px;
+
+        background: #1e293b;
+
+        border: 2px solid #22c55e;
+
+        border-radius: 12px;
+      }
+
+      #message h2 {
+        margin: 0 0 8px;
+
+        color: #4ade80;
+      }
+
+      #message p {
+        margin: 5px;
+      }
+
+      @media (max-width: 500px) {
+        .container {
+          padding: 10px;
+        }
+
+        h1 {
+          font-size: 29px;
+        }
+
+        .score-box {
+          gap: 8px;
+        }
+
+        .score-item {
+          padding: 7px 14px;
+
+          font-size: 14px;
+        }
+
+        .score-item span {
+          font-size: 21px;
+        }
+
+        .controls {
+          font-size: 13px;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="container">
+      <h1>🐦 Flappy Bird</h1>
+
+      <div class="score-box">
+        <div class="score-item">
+          النقاط
+
+          <br />
+
+          <span id="score"> 0 </span>
+        </div>
+
+        <div class="score-item">
+          أفضل نتيجة
+
+          <br />
+
+          <span id="best"> 0 </span>
+        </div>
+      </div>
+
+      <canvas id="game" width="500" height="700"></canvas>
+
+      <div class="controls">
+        🐦 اضغط
+        <strong>Space</strong>
+        أو انقر على الشاشة لتحريك الطائر للأعلى
+      </div>
+
+      <div class="buttons">
+        <button id="restart" type="button">🔄 إعادة اللعب</button>
+
+        <a href="index.html" class="back"> ← العودة إلى الألعاب </a>
+      </div>
+
+      <div id="message">
+        <h2 id="messageTitle">💥 انتهت اللعبة</h2>
+
+        <p id="messageText">حاول مرة أخرى!</p>
+      </div>
+    </div>
+
+    <script>
+      /* =========================================
+   Canvas
+========================================= */
+
+      const canvas = document.getElementById("game");
+
+      const ctx = canvas.getContext("2d");
+
+      /* =========================================
+   عناصر الصفحة
+========================================= */
+
+      const scoreElement = document.getElementById("score");
+
+      const bestElement = document.getElementById("best");
+
+      const restartButton = document.getElementById("restart");
+
+      const message = document.getElementById("message");
+
+      const messageTitle = document.getElementById("messageTitle");
+
+      const messageText = document.getElementById("messageText");
+
+      /* =========================================
+   أفضل نتيجة
+========================================= */
+
+      let bestScore = Number(localStorage.getItem("flappyBest")) || 0;
+
+      bestElement.textContent = bestScore;
+
+      /* =========================================
+   الطائر
+========================================= */
+
+      const bird = {
+        x: 110,
+
+        y: 300,
+
+        width: 34,
+
+        height: 26,
+
+        velocity: 0,
+
+        gravity: 0.42,
+
+        jump: -7.5,
+      };
+
+      /* =========================================
+   الأنابيب
+========================================= */
+
+      const pipeWidth = 70;
+
+      const pipeGap = 175;
+
+      const pipeSpeed = 2.7;
+
+      const pipeDistance = 210;
+
+      let pipes = [];
+
+      /* =========================================
+   حالة اللعبة
+========================================= */
+
+      let score = 0;
+
+      let gameRunning = true;
+
+      let gameStarted = false;
+
+      /* =========================================
+   إنشاء الأنابيب
+========================================= */
+
+      function createPipe(x) {
+        const minTop = 80;
+
+        const maxTop = canvas.height - pipeGap - 120;
+
+        const topHeight =
+          Math.floor(Math.random() * (maxTop - minTop)) + minTop;
+
+        pipes.push({
+          x: x,
+
+          top: topHeight,
+
+          passed: false,
+        });
+      }
+
+      /* =========================================
+   إنشاء مستوى جديد
+========================================= */
+
+      function createPipes() {
+        pipes = [];
+
+        for (let i = 0; i < 4; i++) {
+          createPipe(canvas.width + i * pipeDistance);
+        }
+      }
+
+      /* =========================================
+   إعادة اللعبة
+========================================= */
+
+      function resetGame() {
+        bird.y = canvas.height / 2;
+
+        bird.velocity = 0;
+
+        score = 0;
+
+        scoreElement.textContent = "0";
+
+        gameRunning = true;
+
+        gameStarted = false;
+
+        message.style.display = "none";
+
+        createPipes();
+      }
+
+      /* =========================================
+   رسم السماء
+========================================= */
+
+      function drawBackground() {
+        ctx.fillStyle = "#7dd3fc";
+
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        /*
+       الشمس
+    */
+
+        ctx.beginPath();
+
+        ctx.arc(420, 90, 45, 0, Math.PI * 2);
+
+        ctx.fillStyle = "#fde047";
+
+        ctx.fill();
+
+        ctx.closePath();
+
+        /*
+       السحب
+    */
+
+        drawCloud(90, 110);
+
+        drawCloud(320, 200);
+
+        /*
+       الأرض
+    */
+
+        ctx.fillStyle = "#84cc16";
+
+        ctx.fillRect(0, canvas.height - 70, canvas.width, 70);
+
+        ctx.fillStyle = "#65a30d";
+
+        ctx.fillRect(0, canvas.height - 70, canvas.width, 12);
+      }
+
+      /* =========================================
+   رسم السحابة
+========================================= */
+
+      function drawCloud(x, y) {
+        ctx.fillStyle = "rgba(255,255,255,0.8)";
+
+        ctx.beginPath();
+
+        ctx.arc(x, y, 25, 0, Math.PI * 2);
+
+        ctx.arc(x + 28, y - 10, 32, 0, Math.PI * 2);
+
+        ctx.arc(x + 62, y, 25, 0, Math.PI * 2);
+
+        ctx.fill();
+
+        ctx.closePath();
+      }
+
+      /* =========================================
+   رسم الطائر
+========================================= */
+
+      function drawBird() {
+        /*
+       الجسم
+    */
+
+        ctx.beginPath();
+
+        ctx.arc(bird.x, bird.y, 18, 0, Math.PI * 2);
+
+        ctx.fillStyle = "#facc15";
+
+        ctx.fill();
+
+        ctx.closePath();
+
+        /*
+       الجناح
+    */
+
+        ctx.beginPath();
+
+        ctx.ellipse(bird.x - 5, bird.y + 5, 12, 7, -0.3, 0, Math.PI * 2);
+
+        ctx.fillStyle = "#eab308";
+
+        ctx.fill();
+
+        ctx.closePath();
+
+        /*
+       العين
+    */
+
+        ctx.beginPath();
+
+        ctx.arc(bird.x + 7, bird.y - 7, 5, 0, Math.PI * 2);
+
+        ctx.fillStyle = "#ffffff";
+
+        ctx.fill();
+
+        ctx.closePath();
+
+        ctx.beginPath();
+
+        ctx.arc(bird.x + 9, bird.y - 7, 2, 0, Math.PI * 2);
+
+        ctx.fillStyle = "#111827";
+
+        ctx.fill();
+
+        ctx.closePath();
+
+        /*
+       المنقار
+    */
+
+        ctx.fillStyle = "#f97316";
+
+        ctx.beginPath();
+
+        ctx.moveTo(bird.x + 17, bird.y);
+
+        ctx.lineTo(bird.x + 32, bird.y + 6);
+
+        ctx.lineTo(bird.x + 17, bird.y + 11);
+
+        ctx.closePath();
+
+        ctx.fill();
+      }
+
+      /* =========================================
+   رسم الأنابيب
+========================================= */
+
+      function drawPipes() {
+        pipes.forEach(function (pipe) {
+          /*
+               الأنبوب العلوي
+            */
+
+          ctx.fillStyle = "#22c55e";
+
+          ctx.fillRect(
+            pipe.x,
+
+            0,
+
+            pipeWidth,
+
+            pipe.top
+          );
+
+          /*
+               رأس الأنبوب العلوي
+            */
+
+          ctx.fillStyle = "#16a34a";
+
+          ctx.fillRect(
+            pipe.x - 5,
+
+            pipe.top - 20,
+
+            pipeWidth + 10,
+
+            20
+          );
+
+          /*
+               الأنبوب السفلي
+            */
+
+          const bottomY = pipe.top + pipeGap;
+
+          ctx.fillStyle = "#22c55e";
+
+          ctx.fillRect(
+            pipe.x,
+
+            bottomY,
+
+            pipeWidth,
+
+            canvas.height - bottomY - 70
+          );
+
+          /*
+               رأس الأنبوب السفلي
+            */
+
+          ctx.fillStyle = "#16a34a";
+
+          ctx.fillRect(
+            pipe.x - 5,
+
+            bottomY,
+
+            pipeWidth + 10,
+
+            20
+          );
+        });
+      }
+
+      /* =========================================
+   تحديث الطائر
+========================================= */
+
+      function updateBird() {
+        bird.velocity += bird.gravity;
+
+        bird.y += bird.velocity;
+
+        /*
+       منع الطائر من الخروج من الأعلى
+    */
+
+        if (bird.y - bird.height / 2 < 0) {
+          bird.y = bird.height / 2;
+
+          bird.velocity = 0;
+        }
+
+        /*
+       اصطدام الأرض
+    */
+
+        if (bird.y + bird.height / 2 >= canvas.height - 70) {
+          gameOver();
+        }
+      }
+
+      /* =========================================
+   تحديث الأنابيب
+========================================= */
+
+      function updatePipes() {
+        pipes.forEach(function (pipe) {
+          pipe.x -= pipeSpeed;
+
+          /*
+               احتساب النقطة
+            */
+
+          if (!pipe.passed && pipe.x + pipeWidth < bird.x) {
+            pipe.passed = true;
+
+            score++;
+
+            scoreElement.textContent = score;
+
+            if (score > bestScore) {
+              bestScore = score;
+
+              bestElement.textContent = bestScore;
+
+              localStorage.setItem("flappyBest", bestScore);
+            }
+          }
+        });
+
+        /*
+       حذف الأنابيب القديمة
+    */
+
+        if (pipes[0].x + pipeWidth < 0) {
+          pipes.shift();
+
+          const lastPipe = pipes[pipes.length - 1];
+
+          createPipe(lastPipe.x + pipeDistance);
+        }
+      }
+
+      /* =========================================
+   فحص الاصطدام
+========================================= */
+
+      function checkCollision() {
+        /*
+       حدود الطائر
+    */
+
+        const birdLeft = bird.x - bird.width / 2;
+
+        const birdRight = bird.x + bird.width / 2;
+
+        const birdTop = bird.y - bird.height / 2;
+
+        const birdBottom = bird.y + bird.height / 2;
+
+        for (let i = 0; i < pipes.length; i++) {
+          const pipe = pipes[i];
+
+          const pipeLeft = pipe.x;
+
+          const pipeRight = pipe.x + pipeWidth;
+
+          /*
+           إذا كان الطائر
+           أمام الأنبوب
+        */
+
+          if (birdRight > pipeLeft && birdLeft < pipeRight) {
+            /*
+               اصطدام الأنبوب العلوي
+            */
+
+            if (birdTop < pipe.top) {
+              gameOver();
+
+              return;
+            }
+
+            /*
+               اصطدام الأنبوب السفلي
+            */
+
+            if (birdBottom > pipe.top + pipeGap) {
+              gameOver();
+
+              return;
+            }
+          }
+        }
+      }
+
+      /* =========================================
+   القفز
+========================================= */
+
+      function flap() {
+        if (!gameRunning) {
+          return;
+        }
+
+        /*
+       بدء اللعبة
+    */
+
+        gameStarted = true;
+
+        bird.velocity = bird.jump;
+      }
+
+      /* =========================================
+   نهاية اللعبة
+========================================= */
+
+      function gameOver() {
+        if (!gameRunning) {
+          return;
+        }
+
+        gameRunning = false;
+
+        messageTitle.textContent = "💥 انتهت اللعبة";
+
+        messageText.textContent = "نتيجتك: " + score + " 🏆";
+
+        message.style.display = "block";
+      }
+
+      /* =========================================
+   رسم اللعبة
+========================================= */
+
+      function drawGame() {
+        drawBackground();
+
+        drawPipes();
+
+        drawBird();
+      }
+
+      /* =========================================
+   التحكم بلوحة المفاتيح
+========================================= */
+
+      document.addEventListener("keydown", function (event) {
+        if (event.code === "Space") {
+          event.preventDefault();
+
+          flap();
+        }
+      });
+
+      /* =========================================
+   التحكم بالماوس
+========================================= */
+
+      canvas.addEventListener("mousedown", function () {
+        flap();
+      });
+
+      /* =========================================
+   التحكم باللمس
+========================================= */
+
+      canvas.addEventListener(
+        "touchstart",
+        function (event) {
+          event.preventDefault();
+
+          flap();
+        },
+        {
+          passive: false,
+        }
+      );
+
+      /* =========================================
+   زر إعادة اللعب
+========================================= */
+
+      restartButton.addEventListener("click", function () {
+        resetGame();
+      });
+
+      /* =========================================
+   حلقة اللعبة
+========================================= */
+
+      function gameLoop() {
+        if (gameRunning && gameStarted) {
+          updateBird();
+
+          updatePipes();
+
+          checkCollision();
+        }
+
+        drawGame();
+
+        requestAnimationFrame(gameLoop);
+      }
+
+      /* =========================================
+   تشغيل اللعبة
+========================================= */
+
+      resetGame();
+
+      gameLoop();
+    </script>
+  </body>
+</html>

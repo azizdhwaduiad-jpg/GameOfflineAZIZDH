@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Memory Game</title>
+
+    <style>
+      * {
+        box-sizing: border-box;
+        user-select: none;
+      }
+
+      body {
+        margin: 0;
+
+        min-height: 100vh;
+
+        display: flex;
+
+        justify-content: center;
+
+        align-items: center;
+
+        background: #0f172a;
+
+        color: white;
+
+        font-family: Arial, sans-serif;
+      }
+
+      .container {
+        width: 100%;
+
+        max-width: 520px;
+
+        padding: 15px;
+
+        text-align: center;
+      }
+
+      h1 {
+        margin: 5px 0 15px;
+
+        font-size: 32px;
+      }
+
+      /* =========================
+           المعلومات
+        ========================== */
+
+      .info {
+        display: flex;
+
+        justify-content: space-around;
+
+        gap: 8px;
+
+        margin-bottom: 15px;
+      }
+
+      .info-box {
+        flex: 1;
+
+        padding: 10px 5px;
+
+        background: #1e293b;
+
+        border-radius: 10px;
+
+        font-size: 15px;
+      }
+
+      .info-box span {
+        display: block;
+
+        margin-top: 5px;
+
+        color: #38bdf8;
+
+        font-size: 20px;
+
+        font-weight: bold;
+      }
+
+      /* =========================
+           لوحة البطاقات
+        ========================== */
+
+      .board {
+        width: 100%;
+
+        max-width: 440px;
+
+        margin: auto;
+
+        display: grid;
+
+        grid-template-columns: repeat(4, 1fr);
+
+        gap: 10px;
+      }
+
+      /* =========================
+           البطاقة
+        ========================== */
+
+      .card {
+        position: relative;
+
+        aspect-ratio: 1 / 1;
+
+        perspective: 700px;
+
+        cursor: pointer;
+      }
+
+      .card-inner {
+        position: relative;
+
+        width: 100%;
+
+        height: 100%;
+
+        transition: transform 0.45s;
+
+        transform-style: preserve-3d;
+      }
+
+      .card.flipped .card-inner {
+        transform: rotateY(180deg);
+      }
+
+      .card-front,
+      .card-back {
+        position: absolute;
+
+        width: 100%;
+
+        height: 100%;
+
+        display: flex;
+
+        justify-content: center;
+
+        align-items: center;
+
+        border-radius: 12px;
+
+        backface-visibility: hidden;
+      }
+
+      /* وجه البطاقة */
+
+      .card-front {
+        background: linear-gradient(135deg, #2563eb, #1d4ed8);
+
+        border: 3px solid #60a5fa;
+
+        font-size: 30px;
+      }
+
+      /* الرمز */
+
+      .card-back {
+        background: #f8fafc;
+
+        color: #0f172a;
+
+        transform: rotateY(180deg);
+
+        border: 3px solid #cbd5e1;
+
+        font-size: 40px;
+      }
+
+      /* البطاقة الصحيحة */
+
+      .card.matched .card-back {
+        background: #22c55e;
+
+        border-color: #86efac;
+      }
+
+      .card.matched {
+        cursor: default;
+      }
+
+      /* =========================
+           الأزرار
+        ========================== */
+
+      .buttons {
+        display: flex;
+
+        justify-content: center;
+
+        gap: 10px;
+
+        margin-top: 18px;
+      }
+
+      button {
+        border: none;
+
+        border-radius: 9px;
+
+        padding: 11px 20px;
+
+        color: white;
+
+        font-size: 17px;
+
+        cursor: pointer;
+      }
+
+      #restart {
+        background: #22c55e;
+      }
+
+      #backHome {
+        background: #475569;
+      }
+
+      button:active {
+        transform: scale(0.95);
+      }
+
+      /* =========================
+           رسالة الفوز
+        ========================== */
+
+      #win {
+        display: none;
+
+        margin-top: 15px;
+
+        padding: 15px;
+
+        background: #1e293b;
+
+        border-radius: 12px;
+
+        border: 2px solid #22c55e;
+      }
+
+      #win h2 {
+        margin: 0 0 8px;
+
+        color: #4ade80;
+      }
+
+      #win p {
+        margin: 5px;
+      }
+
+      /* =========================
+           زر العودة إلى الألعاب
+        ========================== */
+
+      .back {
+        display: block;
+
+        margin-top: 15px;
+
+        color: #94a3b8;
+
+        text-decoration: none;
+
+        font-size: 16px;
+      }
+
+      .back:hover {
+        color: white;
+      }
+
+      /* =========================
+           الهاتف
+        ========================== */
+
+      @media (max-width: 450px) {
+        .container {
+          padding: 10px;
+        }
+
+        .board {
+          gap: 7px;
+        }
+
+        .card-front {
+          font-size: 24px;
+        }
+
+        .card-back {
+          font-size: 32px;
+        }
+
+        h1 {
+          font-size: 27px;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="container">
+      <h1>🧠 لعبة الذاكرة</h1>
+
+      <!-- =========================
+         المعلومات
+    ========================== -->
+
+      <div class="info">
+        <div class="info-box">
+          الحركات
+
+          <span id="moves"> 0 </span>
+        </div>
+
+        <div class="info-box">
+          الوقت
+
+          <span id="time"> 0 </span>
+        </div>
+
+        <div class="info-box">
+          الأزواج
+
+          <span id="pairs"> 0 / 8 </span>
+        </div>
+      </div>
+
+      <!-- =========================
+         البطاقات
+    ========================== -->
+
+      <div class="board" id="board"></div>
+
+      <!-- =========================
+         الأزرار
+    ========================== -->
+
+      <div class="buttons">
+        <button id="restart" type="button">🔄 لعبة جديدة</button>
+
+        <button id="backHome" type="button">🏠 الرئيسية</button>
+      </div>
+
+      <!-- =========================
+         الفوز
+    ========================== -->
+
+      <div id="win">
+        <h2>🎉 مبروك!</h2>
+
+        <p>لقد وجدت جميع الأزواج!</p>
+
+        <p>
+          🏆 الحركات:
+          <strong id="finalMoves"> 0 </strong>
+        </p>
+
+        <p>
+          ⏱️ الوقت:
+          <strong id="finalTime"> 0 </strong>
+          ثانية
+        </p>
+      </div>
+
+      <!-- =========================
+         السطر الذي طلبته
+    ========================== -->
+
+      <a href="index.html" class="back"> ← العودة إلى الألعاب </a>
+    </div>
+
+    <script>
+      /* =========================================
+   العناصر
+========================================= */
+
+      const board = document.getElementById("board");
+
+      const movesElement = document.getElementById("moves");
+
+      const timeElement = document.getElementById("time");
+
+      const pairsElement = document.getElementById("pairs");
+
+      const restartButton = document.getElementById("restart");
+
+      const backHome = document.getElementById("backHome");
+
+      const winBox = document.getElementById("win");
+
+      const finalMoves = document.getElementById("finalMoves");
+
+      const finalTime = document.getElementById("finalTime");
+
+      /* =========================================
+   الرموز
+========================================= */
+
+      const symbols = ["🍎", "🍌", "🍉", "🍓", "🍕", "🍔", "⚽", "🚗"];
+
+      /* =========================================
+   متغيرات اللعبة
+========================================= */
+
+      let cards = [];
+
+      let firstCard = null;
+
+      let secondCard = null;
+
+      let lockBoard = false;
+
+      let moves = 0;
+
+      let matchedPairs = 0;
+
+      let time = 0;
+
+      let timer = null;
+
+      let gameStarted = false;
+
+      /* =========================================
+   خلط البطاقات
+========================================= */
+
+      function shuffle(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+
+          [array[i], array[j]] = [array[j], array[i]];
+        }
+
+        return array;
+      }
+
+      /* =========================================
+   إنشاء اللعبة
+========================================= */
+
+      function createGame() {
+        board.innerHTML = "";
+
+        firstCard = null;
+
+        secondCard = null;
+
+        lockBoard = false;
+
+        moves = 0;
+
+        matchedPairs = 0;
+
+        time = 0;
+
+        gameStarted = false;
+
+        clearInterval(timer);
+
+        timer = null;
+
+        movesElement.textContent = "0";
+
+        timeElement.textContent = "0";
+
+        pairsElement.textContent = "0 / 8";
+
+        winBox.style.display = "none";
+
+        cards = shuffle([...symbols, ...symbols]);
+
+        cards.forEach(function (symbol) {
+          const card = document.createElement("div");
+
+          card.className = "card";
+
+          card.dataset.symbol = symbol;
+
+          card.innerHTML = `
+
+                <div class="card-inner">
+
+                    <div class="card-front">
+                        ❓
+                    </div>
+
+                    <div class="card-back">
+                        ${symbol}
+                    </div>
+
+                </div>
+
+            `;
+
+          card.addEventListener("click", function () {
+            flipCard(card);
+          });
+
+          board.appendChild(card);
+        });
+      }
+
+      /* =========================================
+   بدء المؤقت
+========================================= */
+
+      function startTimer() {
+        if (gameStarted) {
+          return;
+        }
+
+        gameStarted = true;
+
+        timer = setInterval(function () {
+          time++;
+
+          timeElement.textContent = time;
+        }, 1000);
+      }
+
+      /* =========================================
+   قلب البطاقة
+========================================= */
+
+      function flipCard(card) {
+        if (lockBoard) {
+          return;
+        }
+
+        if (card === firstCard) {
+          return;
+        }
+
+        if (card.classList.contains("matched")) {
+          return;
+        }
+
+        startTimer();
+
+        card.classList.add("flipped");
+
+        if (!firstCard) {
+          firstCard = card;
+
+          return;
+        }
+
+        secondCard = card;
+
+        moves++;
+
+        movesElement.textContent = moves;
+
+        checkMatch();
+      }
+
+      /* =========================================
+   فحص التطابق
+========================================= */
+
+      function checkMatch() {
+        const isMatch = firstCard.dataset.symbol === secondCard.dataset.symbol;
+
+        if (isMatch) {
+          disableCards();
+        } else {
+          unflipCards();
+        }
+      }
+
+      /* =========================================
+   البطاقات المتطابقة
+========================================= */
+
+      function disableCards() {
+        firstCard.classList.add("matched");
+
+        secondCard.classList.add("matched");
+
+        matchedPairs++;
+
+        pairsElement.textContent = matchedPairs + " / 8";
+
+        resetCards();
+
+        if (matchedPairs === 8) {
+          winGame();
+        }
+      }
+
+      /* =========================================
+   البطاقات غير المتطابقة
+========================================= */
+
+      function unflipCards() {
+        lockBoard = true;
+
+        setTimeout(function () {
+          firstCard.classList.remove("flipped");
+
+          secondCard.classList.remove("flipped");
+
+          resetCards();
+        }, 800);
+      }
+
+      /* =========================================
+   إعادة الاختيار
+========================================= */
+
+      function resetCards() {
+        [firstCard, secondCard] = [null, null];
+
+        lockBoard = false;
+      }
+
+      /* =========================================
+   الفوز
+========================================= */
+
+      function winGame() {
+        clearInterval(timer);
+
+        timer = null;
+
+        gameStarted = false;
+
+        finalMoves.textContent = moves;
+
+        finalTime.textContent = time;
+
+        setTimeout(function () {
+          winBox.style.display = "block";
+        }, 400);
+      }
+
+      /* =========================================
+   إعادة اللعبة
+========================================= */
+
+      restartButton.addEventListener("click", function () {
+        createGame();
+      });
+
+      /* =========================================
+   زر الرئيسية
+========================================= */
+
+      backHome.addEventListener("click", function () {
+        window.location.href = "../index.html";
+      });
+
+      /* =========================================
+   تشغيل اللعبة
+========================================= */
+
+      createGame();
+    </script>
+  </body>
+</html>

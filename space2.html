@@ -1,0 +1,1227 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>رحلة الفضاء - Offline Games</title>
+
+    <style>
+      * {
+        box-sizing: border-box;
+        user-select: none;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+
+        background: #020617;
+        color: white;
+
+        font-family: Arial, sans-serif;
+
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
+
+      .container {
+        width: 100%;
+        max-width: 700px;
+
+        padding: 15px;
+
+        text-align: center;
+      }
+
+      h1 {
+        margin: 0 0 7px;
+        font-size: 34px;
+      }
+
+      .description {
+        color: #94a3b8;
+        font-size: 14px;
+        margin-bottom: 12px;
+      }
+
+      .info {
+        display: flex;
+        justify-content: center;
+        gap: 10px;
+        flex-wrap: wrap;
+
+        margin-bottom: 12px;
+      }
+
+      .info-box {
+        min-width: 100px;
+
+        padding: 7px 14px;
+
+        background: #0f172a;
+
+        border: 1px solid #1e293b;
+
+        border-radius: 8px;
+
+        font-size: 13px;
+      }
+
+      .info-box span {
+        display: block;
+
+        margin-top: 3px;
+
+        color: #38bdf8;
+
+        font-size: 19px;
+
+        font-weight: bold;
+      }
+
+      /* =========================
+           منطقة اللعبة
+        ========================= */
+
+      .game {
+        position: relative;
+
+        width: 460px;
+        height: 400px;
+
+        max-width: 100%;
+
+        margin: auto;
+
+        overflow: hidden;
+
+        background: radial-gradient(
+            circle at 20% 20%,
+            #1e1b4b 0,
+            transparent 18%
+          ),
+          radial-gradient(circle at 80% 70%, #172554 0, transparent 20%),
+          #020617;
+
+        border: 3px solid #1e3a8a;
+
+        border-radius: 14px;
+
+        box-shadow: 0 15px 40px rgba(0, 0, 0, 0.5);
+
+        touch-action: none;
+      }
+
+      /* النجوم الخلفية */
+
+      .star-bg {
+        position: absolute;
+
+        width: 3px;
+        height: 3px;
+
+        background: white;
+
+        border-radius: 50%;
+
+        opacity: 0.7;
+      }
+
+      /* =========================
+           المركبة
+        ========================= */
+
+      #player {
+        position: absolute;
+
+        width: 52px;
+        height: 68px;
+
+        left: 254px;
+        bottom: 35px;
+
+        z-index: 10;
+
+        transition: transform 0.08s;
+      }
+
+      .ship-body {
+        position: absolute;
+
+        width: 34px;
+        height: 55px;
+
+        left: 9px;
+        top: 0;
+
+        background: #e2e8f0;
+
+        clip-path: polygon(
+          50% 0%,
+          90% 78%,
+          72% 100%,
+          50% 85%,
+          28% 100%,
+          10% 78%
+        );
+      }
+
+      .ship-window {
+        position: absolute;
+
+        width: 17px;
+        height: 17px;
+
+        left: 17px;
+        top: 15px;
+
+        background: #38bdf8;
+
+        border: 2px solid #075985;
+
+        border-radius: 50%;
+
+        z-index: 2;
+      }
+
+      .wing-left,
+      .wing-right {
+        position: absolute;
+
+        width: 16px;
+        height: 28px;
+
+        top: 32px;
+
+        background: #64748b;
+
+        z-index: 1;
+      }
+
+      .wing-left {
+        left: 0;
+
+        clip-path: polygon(100% 0, 100% 100%, 0 100%);
+      }
+
+      .wing-right {
+        right: 0;
+
+        clip-path: polygon(0 0, 100% 100%, 0 100%);
+      }
+
+      .fire {
+        position: absolute;
+
+        width: 13px;
+        height: 23px;
+
+        left: 20px;
+        bottom: -14px;
+
+        background: #f97316;
+
+        clip-path: polygon(50% 100%, 0 0, 50% 25%, 100% 0);
+
+        animation: fire 0.12s infinite alternate;
+
+        z-index: -1;
+      }
+
+      @keyframes fire {
+        from {
+          height: 17px;
+        }
+
+        to {
+          height: 25px;
+        }
+      }
+
+      /* =========================
+           النجوم
+        ========================= */
+
+      .collect-star {
+        position: absolute;
+
+        width: 30px;
+        height: 30px;
+
+        color: #facc15;
+
+        font-size: 30px;
+
+        line-height: 30px;
+
+        text-align: center;
+
+        z-index: 5;
+
+        filter: drop-shadow(0 0 7px #facc15);
+
+        animation: rotateStar 1s linear infinite;
+      }
+
+      @keyframes rotateStar {
+        from {
+          transform: rotate(0deg) scale(1);
+        }
+
+        50% {
+          transform: rotate(180deg) scale(1.15);
+        }
+
+        to {
+          transform: rotate(360deg) scale(1);
+        }
+      }
+
+      /* =========================
+           الكويكبات
+        ========================= */
+
+      .asteroid {
+        position: absolute;
+
+        width: 45px;
+        height: 45px;
+
+        background: #78716c;
+
+        border-radius: 42% 58% 55% 45%;
+
+        border: 3px solid #44403c;
+
+        z-index: 6;
+
+        box-shadow: inset -7px -5px 8px rgba(0, 0, 0, 0.35);
+      }
+
+      .asteroid::before {
+        content: "";
+
+        position: absolute;
+
+        width: 9px;
+        height: 9px;
+
+        left: 10px;
+        top: 9px;
+
+        background: #44403c;
+
+        border-radius: 50%;
+      }
+
+      .asteroid::after {
+        content: "";
+
+        position: absolute;
+
+        width: 7px;
+        height: 7px;
+
+        right: 8px;
+        bottom: 9px;
+
+        background: #57534e;
+
+        border-radius: 50%;
+      }
+
+      /* =========================
+           الانفجار
+        ========================= */
+
+      .explosion {
+        position: absolute;
+
+        width: 65px;
+        height: 65px;
+
+        z-index: 30;
+
+        font-size: 55px;
+
+        line-height: 65px;
+
+        animation: explode 0.5s forwards;
+      }
+
+      @keyframes explode {
+        0% {
+          transform: scale(0.4);
+          opacity: 1;
+        }
+
+        100% {
+          transform: scale(1.6);
+          opacity: 0;
+        }
+      }
+
+      /* =========================
+           شاشة البداية والنهاية
+        ========================= */
+
+      .overlay {
+        position: absolute;
+
+        inset: 0;
+
+        z-index: 50;
+
+        background: rgba(2, 6, 23, 0.88);
+
+        display: flex;
+
+        flex-direction: column;
+
+        justify-content: center;
+
+        align-items: center;
+
+        padding: 25px;
+      }
+
+      .overlay.hidden {
+        display: none;
+      }
+
+      .overlay h2 {
+        margin: 0 0 10px;
+
+        font-size: 30px;
+      }
+
+      .overlay p {
+        color: #cbd5e1;
+
+        margin: 5px;
+      }
+
+      .overlay button {
+        margin-top: 15px;
+      }
+
+      /* =========================
+           الأزرار
+        ========================= */
+
+      .buttons {
+        display: flex;
+
+        justify-content: center;
+
+        gap: 10px;
+
+        flex-wrap: wrap;
+
+        margin-top: 12px;
+      }
+
+      button,
+      .back {
+        border: none;
+
+        padding: 10px 18px;
+
+        border-radius: 8px;
+
+        color: white;
+
+        font-size: 15px;
+
+        cursor: pointer;
+
+        text-decoration: none;
+      }
+
+      #start {
+        background: #2563eb;
+      }
+
+      #restart {
+        background: #dc2626;
+      }
+
+      .back {
+        background: #475569;
+      }
+
+      button:hover,
+      .back:hover {
+        opacity: 0.85;
+      }
+
+      #status {
+        min-height: 23px;
+
+        margin-top: 9px;
+
+        color: #cbd5e1;
+
+        font-size: 13px;
+
+        font-weight: bold;
+      }
+
+      .controls {
+        margin-top: 8px;
+
+        color: #64748b;
+
+        font-size: 12px;
+      }
+
+      @media (max-width: 600px) {
+        .game {
+          width: 360px;
+          height: 540px;
+        }
+
+        #player {
+          left: 154px;
+        }
+
+        h1 {
+          font-size: 29px;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="container">
+      <h1>🌌 رحلة الفضاء</h1>
+
+      <div class="description">اجمع النجوم ⭐ وتجنب الكويكبات ☄️!</div>
+
+      <div class="info">
+        <div class="info-box">
+          النقاط
+          <span id="score">0</span>
+        </div>
+
+        <div class="info-box">
+          المستوى
+          <span id="level">1</span>
+        </div>
+
+        <div class="info-box">
+          ❤️ الحياة
+          <span id="lives">3</span>
+        </div>
+
+        <div class="info-box">
+          الأفضل
+          <span id="best">0</span>
+        </div>
+      </div>
+
+      <div id="game" class="game">
+        <!-- المركبة -->
+
+        <div id="player">
+          <div class="ship-body"></div>
+
+          <div class="ship-window"></div>
+
+          <div class="wing-left"></div>
+
+          <div class="wing-right"></div>
+
+          <div class="fire"></div>
+        </div>
+
+        <!-- شاشة البداية -->
+
+        <div id="overlay" class="overlay">
+          <h2>🌌 رحلة الفضاء</h2>
+
+          <p>تحرك بالمفاتيح ← ↑ ↓ →</p>
+
+          <p>اجمع ⭐ وتجنب ☄️</p>
+
+          <button id="start">🚀 ابدأ الرحلة</button>
+        </div>
+      </div>
+
+      <div id="status">اضغط «ابدأ الرحلة» للبدء 🚀</div>
+
+      <div class="buttons">
+        <button id="restart">🔄 إعادة اللعب</button>
+
+        <a href="index.html" class="back"> ← العودة إلى الألعاب </a>
+      </div>
+
+      <div class="controls">
+        ⌨️ الأسهم للتحرك
+        <br />
+        📱 اسحب المركبة على الهاتف
+      </div>
+    </div>
+
+    <script>
+      /* =========================================
+   العناصر
+========================================= */
+
+      const game = document.getElementById("game");
+
+      const player = document.getElementById("player");
+
+      const overlay = document.getElementById("overlay");
+
+      const startButton = document.getElementById("start");
+
+      const restartButton = document.getElementById("restart");
+
+      const scoreElement = document.getElementById("score");
+
+      const levelElement = document.getElementById("level");
+
+      const livesElement = document.getElementById("lives");
+
+      const bestElement = document.getElementById("best");
+
+      const statusElement = document.getElementById("status");
+
+      /* =========================================
+   متغيرات اللعبة
+========================================= */
+
+      let score = 0;
+
+      let level = 1;
+
+      let lives = 3;
+
+      let best = Number(localStorage.getItem("spaceBest")) || 0;
+
+      let gameRunning = false;
+
+      let animationId = null;
+
+      let starTimer = null;
+
+      let asteroidTimer = null;
+
+      let playerX = 254;
+
+      let playerY = 500;
+
+      let keys = {};
+
+      let objects = [];
+
+      let touchX = null;
+
+      let touchY = null;
+
+      /* =========================================
+   أفضل نتيجة
+========================================= */
+
+      bestElement.textContent = best;
+
+      /* =========================================
+   خلفية النجوم
+========================================= */
+
+      function createBackgroundStars() {
+        for (let i = 0; i < 55; i++) {
+          const star = document.createElement("div");
+
+          star.className = "star-bg";
+
+          star.style.left = Math.random() * 100 + "%";
+
+          star.style.top = Math.random() * 100 + "%";
+
+          star.style.opacity = 0.3 + Math.random() * 0.7;
+
+          game.appendChild(star);
+        }
+      }
+
+      createBackgroundStars();
+
+      /* =========================================
+   لوحة المفاتيح
+========================================= */
+
+      document.addEventListener("keydown", function (event) {
+        keys[event.key] = true;
+
+        if (
+          ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(
+            event.key
+          )
+        ) {
+          event.preventDefault();
+        }
+      });
+
+      document.addEventListener("keyup", function (event) {
+        keys[event.key] = false;
+      });
+
+      /* =========================================
+   تحريك اللاعب
+========================================= */
+
+      function movePlayer() {
+        const width = game.clientWidth;
+
+        const height = game.clientHeight;
+
+        const playerWidth = player.offsetWidth;
+
+        const playerHeight = player.offsetHeight;
+
+        /*
+       سرعة اللاعب
+    */
+
+        const moveSpeed = 5;
+
+        if (keys["ArrowLeft"]) {
+          playerX -= moveSpeed;
+        }
+
+        if (keys["ArrowRight"]) {
+          playerX += moveSpeed;
+        }
+
+        if (keys["ArrowUp"]) {
+          playerY -= moveSpeed;
+        }
+
+        if (keys["ArrowDown"]) {
+          playerY += moveSpeed;
+        }
+
+        /*
+       منع الخروج من الشاشة
+    */
+
+        playerX = Math.max(5, Math.min(width - playerWidth - 5, playerX));
+
+        playerY = Math.max(70, Math.min(height - playerHeight - 10, playerY));
+
+        player.style.left = playerX + "px";
+
+        player.style.top = playerY + "px";
+
+        player.style.bottom = "auto";
+      }
+
+      /* =========================================
+   إنشاء نجمة
+========================================= */
+
+      function createStar() {
+        if (!gameRunning) {
+          return;
+        }
+
+        const star = document.createElement("div");
+
+        star.className = "collect-star";
+
+        star.textContent = "⭐";
+
+        const maxX = game.clientWidth - 40;
+
+        star.style.left = 10 + Math.random() * Math.max(10, maxX - 10) + "px";
+
+        star.style.top = "-40px";
+
+        game.appendChild(star);
+
+        objects.push({
+          element: star,
+
+          type: "star",
+
+          x: parseFloat(star.style.left),
+
+          y: -40,
+
+          speed: 2.5 + level * 0.25,
+        });
+      }
+
+      /* =========================================
+   إنشاء كويكب
+========================================= */
+
+      function createAsteroid() {
+        if (!gameRunning) {
+          return;
+        }
+
+        const asteroid = document.createElement("div");
+
+        asteroid.className = "asteroid";
+
+        const size = 35 + Math.random() * 25;
+
+        asteroid.style.width = size + "px";
+
+        asteroid.style.height = size + "px";
+
+        const maxX = game.clientWidth - size - 10;
+
+        const x = 10 + Math.random() * Math.max(10, maxX);
+
+        asteroid.style.left = x + "px";
+
+        asteroid.style.top = "-70px";
+
+        game.appendChild(asteroid);
+
+        objects.push({
+          element: asteroid,
+
+          type: "asteroid",
+
+          x: x,
+
+          y: -70,
+
+          speed: 2.7 + level * 0.35,
+        });
+      }
+
+      /* =========================================
+   تحريك الأشياء
+========================================= */
+
+      function moveObjects() {
+        for (let i = objects.length - 1; i >= 0; i--) {
+          const object = objects[i];
+
+          object.y += object.speed;
+
+          object.element.style.top = object.y + "px";
+
+          /*
+           إذا خرج الجسم من الشاشة
+        */
+
+          if (object.y > game.clientHeight + 80) {
+            object.element.remove();
+
+            objects.splice(i, 1);
+
+            continue;
+          }
+
+          /*
+           التحقق من الاصطدام
+        */
+
+          if (checkCollision(player, object.element)) {
+            if (object.type === "star") {
+              collectStar(object, i);
+            } else {
+              hitAsteroid(object, i);
+            }
+          }
+        }
+      }
+
+      /* =========================================
+   فحص الاصطدام
+========================================= */
+
+      function checkCollision(element1, element2) {
+        const r1 = element1.getBoundingClientRect();
+
+        const r2 = element2.getBoundingClientRect();
+
+        const padding = 7;
+
+        return !(
+          r1.right - padding < r2.left + padding ||
+          r1.left + padding > r2.right - padding ||
+          r1.bottom - padding < r2.top + padding ||
+          r1.top + padding > r2.bottom - padding
+        );
+      }
+
+      /* =========================================
+   جمع النجمة
+========================================= */
+
+      function collectStar(object, index) {
+        score++;
+
+        updateScore();
+
+        object.element.remove();
+
+        objects.splice(index, 1);
+
+        statusElement.textContent = "⭐ نجمة ممتازة!";
+
+        /*
+       رفع المستوى
+    */
+
+        level = Math.floor(score / 10) + 1;
+
+        levelElement.textContent = level;
+      }
+
+      /* =========================================
+   الاصطدام بالكويكب
+========================================= */
+
+      function hitAsteroid(object, index) {
+        lives--;
+
+        livesElement.textContent = lives;
+
+        /*
+       إنشاء انفجار
+    */
+
+        const explosion = document.createElement("div");
+
+        explosion.className = "explosion";
+
+        explosion.textContent = "💥";
+
+        explosion.style.left = object.x + "px";
+
+        explosion.style.top = object.y + "px";
+
+        game.appendChild(explosion);
+
+        setTimeout(function () {
+          explosion.remove();
+        }, 500);
+
+        object.element.remove();
+
+        objects.splice(index, 1);
+
+        if (lives <= 0) {
+          endGame();
+
+          return;
+        }
+
+        /*
+       إعادة المركبة إلى الأسفل
+    */
+
+        playerX = game.clientWidth / 2 - player.offsetWidth / 2;
+
+        playerY = game.clientHeight - 100;
+
+        statusElement.textContent = "💥 اصطدمت بكويكب! انتبه.";
+
+        player.style.transform = "scale(1.15)";
+
+        setTimeout(function () {
+          player.style.transform = "scale(1)";
+        }, 180);
+      }
+
+      /* =========================================
+   تحديث النقاط
+========================================= */
+
+      function updateScore() {
+        scoreElement.textContent = score;
+
+        level = Math.floor(score / 10) + 1;
+
+        levelElement.textContent = level;
+
+        /*
+       أفضل نتيجة
+    */
+
+        if (score > best) {
+          best = score;
+
+          bestElement.textContent = best;
+
+          localStorage.setItem("spaceBest", best);
+        }
+      }
+
+      /* =========================================
+   إنشاء النجوم باستمرار
+========================================= */
+
+      function startStarSpawner() {
+        clearInterval(starTimer);
+
+        starTimer = setInterval(function () {
+          createStar();
+        }, 900);
+      }
+
+      /* =========================================
+   إنشاء الكويكبات
+========================================= */
+
+      function startAsteroidSpawner() {
+        clearInterval(asteroidTimer);
+
+        asteroidTimer = setInterval(function () {
+          createAsteroid();
+        }, 1250);
+      }
+
+      /* =========================================
+   الحلقة الرئيسية
+========================================= */
+
+      function gameLoop() {
+        if (!gameRunning) {
+          return;
+        }
+
+        movePlayer();
+
+        moveObjects();
+
+        animationId = requestAnimationFrame(gameLoop);
+      }
+
+      /* =========================================
+   بدء اللعبة
+========================================= */
+
+      function startGame() {
+        /*
+       إيقاف اللعبة القديمة
+    */
+
+        cancelAnimationFrame(animationId);
+
+        clearInterval(starTimer);
+
+        clearInterval(asteroidTimer);
+
+        /*
+       حذف الأشياء القديمة
+    */
+
+        objects.forEach(function (object) {
+          object.element.remove();
+        });
+
+        objects = [];
+
+        /*
+       إعادة القيم
+    */
+
+        score = 0;
+
+        level = 1;
+
+        lives = 3;
+
+        gameRunning = true;
+
+        scoreElement.textContent = "0";
+
+        levelElement.textContent = "1";
+
+        livesElement.textContent = "3";
+
+        /*
+       وضع اللاعب
+    */
+
+        playerX = game.clientWidth / 2 - player.offsetWidth / 2;
+
+        playerY = game.clientHeight - 110;
+
+        player.style.left = playerX + "px";
+
+        player.style.top = playerY + "px";
+
+        player.style.bottom = "auto";
+
+        /*
+       إخفاء الشاشة
+    */
+
+        overlay.classList.add("hidden");
+
+        statusElement.textContent = "🚀 انطلقت الرحلة!";
+
+        /*
+       إنشاء بعض الأشياء مباشرة
+    */
+
+        createStar();
+
+        createAsteroid();
+
+        /*
+       تشغيل اللعبة
+    */
+
+        startStarSpawner();
+
+        startAsteroidSpawner();
+
+        gameLoop();
+      }
+
+      /* =========================================
+   نهاية اللعبة
+========================================= */
+
+      function endGame() {
+        gameRunning = false;
+
+        cancelAnimationFrame(animationId);
+
+        clearInterval(starTimer);
+
+        clearInterval(asteroidTimer);
+
+        /*
+       حذف الأشياء
+    */
+
+        objects.forEach(function (object) {
+          object.element.remove();
+        });
+
+        objects = [];
+
+        /*
+       عرض شاشة النهاية
+    */
+
+        overlay.classList.remove("hidden");
+
+        overlay.innerHTML = `
+
+        <h2>💥 انتهت الرحلة</h2>
+
+        <p>
+            ⭐ نقاطك: ${score}
+        </p>
+
+        <p>
+            🏆 أفضل نتيجة: ${best}
+        </p>
+
+        <button id="playAgain">
+            🚀 رحلة جديدة
+        </button>
+
+    `;
+
+        document
+          .getElementById("playAgain")
+          .addEventListener("click", startGame);
+
+        statusElement.textContent = "🏁 انتهت الرحلة الفضائية.";
+      }
+
+      /* =========================================
+   زر البداية
+========================================= */
+
+      startButton.addEventListener("click", startGame);
+
+      /* =========================================
+   زر إعادة اللعب
+========================================= */
+
+      restartButton.addEventListener("click", startGame);
+
+      /* =========================================
+   التحكم باللمس
+========================================= */
+
+      game.addEventListener(
+        "touchstart",
+        function (event) {
+          const touch = event.touches[0];
+
+          touchX = touch.clientX;
+
+          touchY = touch.clientY;
+        },
+        {
+          passive: true,
+        }
+      );
+
+      game.addEventListener(
+        "touchmove",
+        function (event) {
+          if (!gameRunning || touchX === null || touchY === null) {
+            return;
+          }
+
+          const touch = event.touches[0];
+
+          const differenceX = touch.clientX - touchX;
+
+          const differenceY = touch.clientY - touchY;
+
+          playerX += differenceX;
+
+          playerY += differenceY;
+
+          /*
+           حدود الشاشة
+        */
+
+          playerX = Math.max(
+            5,
+            Math.min(game.clientWidth - player.offsetWidth - 5, playerX)
+          );
+
+          playerY = Math.max(
+            70,
+            Math.min(game.clientHeight - player.offsetHeight - 10, playerY)
+          );
+
+          player.style.left = playerX + "px";
+
+          player.style.top = playerY + "px";
+
+          touchX = touch.clientX;
+
+          touchY = touch.clientY;
+        },
+        {
+          passive: true,
+        }
+      );
+
+      game.addEventListener("touchend", function () {
+        touchX = null;
+
+        touchY = null;
+      });
+
+      /* =========================================
+   الحالة الأولية
+========================================= */
+
+      statusElement.textContent = "اضغط «ابدأ الرحلة» للبدء 🚀";
+    </script>
+  </body>
+</html>

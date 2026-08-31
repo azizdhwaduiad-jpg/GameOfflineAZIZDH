@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Sudoku - Offline Games</title>
+
+    <style>
+      * {
+        box-sizing: border-box;
+        user-select: none;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+
+        background: #0f172a;
+        color: white;
+
+        font-family: Arial, sans-serif;
+
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
+
+      .container {
+        width: 100%;
+        max-width: 500px;
+
+        padding: 18px;
+
+        text-align: center;
+      }
+
+      h1 {
+        margin: 0 0 12px;
+
+        font-size: 38px;
+      }
+
+      .top {
+        display: flex;
+
+        justify-content: center;
+
+        gap: 10px;
+
+        margin-bottom: 15px;
+
+        flex-wrap: wrap;
+      }
+
+      .info {
+        min-width: 110px;
+
+        padding: 8px 15px;
+
+        background: #1e293b;
+
+        border-radius: 9px;
+
+        font-size: 14px;
+      }
+
+      .info span {
+        display: block;
+
+        margin-top: 4px;
+
+        color: #38bdf8;
+
+        font-size: 20px;
+
+        font-weight: bold;
+      }
+
+      .sudoku {
+        width: min(540px, 100%);
+
+        aspect-ratio: 1 / 1;
+
+        margin: auto;
+
+        display: grid;
+
+        grid-template-columns: repeat(9, 1fr);
+
+        background: #94a3b8;
+
+        border: 4px solid #e2e8f0;
+
+        border-radius: 10px;
+
+        overflow: hidden;
+      }
+
+      .cell {
+        position: relative;
+
+        display: flex;
+
+        justify-content: center;
+
+        align-items: center;
+
+        background: #1e293b;
+
+        border: 1px solid #475569;
+
+        color: white;
+
+        font-size: 27px;
+
+        font-weight: bold;
+
+        cursor: pointer;
+      }
+
+      /*
+           خطوط المربعات 3×3
+        */
+
+      .cell:nth-child(3n) {
+        border-left: 3px solid #e2e8f0;
+      }
+
+      .cell:nth-child(9n) {
+        border-left: none;
+      }
+
+      .cell:nth-child(n + 19):nth-child(-n + 27),
+      .cell:nth-child(n + 46):nth-child(-n + 54) {
+        border-bottom: 3px solid #e2e8f0;
+      }
+
+      .fixed {
+        background: #334155;
+
+        color: #f8fafc;
+
+        cursor: default;
+      }
+
+      .selected {
+        background: #075985;
+      }
+
+      .same-number {
+        background: #164e63;
+      }
+
+      .error {
+        background: #7f1d1d;
+
+        color: #fecaca;
+      }
+
+      .correct {
+        color: #4ade80;
+      }
+
+      .numbers {
+        display: flex;
+
+        justify-content: center;
+
+        flex-wrap: wrap;
+
+        gap: 7px;
+
+        margin-top: 15px;
+      }
+
+      .number-btn {
+        width: 48px;
+        height: 44px;
+
+        border: none;
+
+        border-radius: 8px;
+
+        background: #334155;
+
+        color: white;
+
+        font-size: 19px;
+
+        font-weight: bold;
+
+        cursor: pointer;
+      }
+
+      .number-btn:hover {
+        background: #475569;
+      }
+
+      .number-btn:active {
+        transform: scale(0.95);
+      }
+
+      .actions {
+        display: flex;
+
+        justify-content: center;
+
+        gap: 10px;
+
+        margin-top: 15px;
+
+        flex-wrap: wrap;
+      }
+
+      button,
+      .back {
+        border: none;
+
+        padding: 11px 18px;
+
+        border-radius: 9px;
+
+        color: white;
+
+        font-size: 15px;
+
+        cursor: pointer;
+
+        text-decoration: none;
+      }
+
+      #newGame {
+        background: #2563eb;
+      }
+
+      #hint {
+        background: #ca8a04;
+      }
+
+      #clear {
+        background: #dc2626;
+      }
+
+      .back {
+        background: #475569;
+      }
+
+      button:hover,
+      .back:hover {
+        opacity: 0.85;
+      }
+
+      #message {
+        display: none;
+
+        margin: 15px auto 0;
+
+        padding: 14px;
+
+        max-width: 500px;
+
+        background: #1e293b;
+
+        border: 2px solid #22c55e;
+
+        border-radius: 12px;
+      }
+
+      #message h2 {
+        margin: 0 0 7px;
+
+        color: #4ade80;
+      }
+
+      #message p {
+        margin: 5px;
+
+        color: #cbd5e1;
+      }
+
+      .instructions {
+        margin-top: 12px;
+
+        color: #cbd5e1;
+
+        font-size: 13px;
+
+        line-height: 1.7;
+      }
+
+      @media (max-width: 600px) {
+        .container {
+          padding: 10px;
+        }
+
+        h1 {
+          font-size: 30px;
+        }
+
+        .cell {
+          font-size: 20px;
+        }
+
+        .number-btn {
+          width: 39px;
+          height: 39px;
+
+          font-size: 17px;
+        }
+
+        .info {
+          min-width: 90px;
+
+          padding: 7px 10px;
+
+          font-size: 12px;
+        }
+
+        .info span {
+          font-size: 17px;
+        }
+
+        .instructions {
+          font-size: 11px;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="container">
+      <h1>🧩 Sudoku</h1>
+
+      <div class="top">
+        <div class="info">
+          الوقت
+
+          <span id="timer"> 00:00 </span>
+        </div>
+
+        <div class="info">
+          الأخطاء
+
+          <span id="mistakes"> 0 / 3 </span>
+        </div>
+
+        <div class="info">
+          المستوى
+
+          <span> متوسط </span>
+        </div>
+      </div>
+
+      <div id="sudoku" class="sudoku"></div>
+
+      <div id="numbers" class="numbers"></div>
+
+      <div class="actions">
+        <button id="newGame">🔄 لعبة جديدة</button>
+
+        <button id="hint">💡 مساعدة</button>
+
+        <button id="clear">🗑️ مسح</button>
+
+        <a href="index.html" class="back"> ← العودة إلى الألعاب </a>
+      </div>
+
+      <div class="instructions">
+        اختر الخانة ثم اختر الرقم من الأسفل.
+
+        <br />
+
+        لديك 3 أخطاء فقط.
+      </div>
+
+      <div id="message">
+        <h2 id="messageTitle">🎉 مبروك!</h2>
+
+        <p id="messageText">لقد أكملت السودوكو.</p>
+      </div>
+    </div>
+
+    <script>
+      /* =========================================
+   عناصر الصفحة
+========================================= */
+
+      const sudoku = document.getElementById("sudoku");
+
+      const numbers = document.getElementById("numbers");
+
+      const timerElement = document.getElementById("timer");
+
+      const mistakesElement = document.getElementById("mistakes");
+
+      const newGameButton = document.getElementById("newGame");
+
+      const hintButton = document.getElementById("hint");
+
+      const clearButton = document.getElementById("clear");
+
+      const message = document.getElementById("message");
+
+      const messageTitle = document.getElementById("messageTitle");
+
+      const messageText = document.getElementById("messageText");
+
+      /* =========================================
+   متغيرات اللعبة
+========================================= */
+
+      let solution = [];
+
+      let puzzle = [];
+
+      let currentBoard = [];
+
+      let selectedCell = null;
+
+      let mistakes = 0;
+
+      let seconds = 0;
+
+      let timerInterval = null;
+
+      let gameFinished = false;
+
+      /* =========================================
+   إنشاء مصفوفة فارغة
+========================================= */
+
+      function emptyBoard() {
+        const board = [];
+
+        for (let row = 0; row < 9; row++) {
+          board[row] = [];
+
+          for (let col = 0; col < 9; col++) {
+            board[row][col] = 0;
+          }
+        }
+
+        return board;
+      }
+
+      /* =========================================
+   نسخ اللوحة
+========================================= */
+
+      function copyBoard(board) {
+        return board.map((row) => [...row]);
+      }
+
+      /* =========================================
+   خلط الأرقام
+========================================= */
+
+      function shuffle(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+
+          [array[i], array[j]] = [array[j], array[i]];
+        }
+
+        return array;
+      }
+
+      /* =========================================
+   التحقق من إمكانية وضع رقم
+========================================= */
+
+      function isSafe(board, row, col, number) {
+        /*
+       الصف
+    */
+
+        for (let c = 0; c < 9; c++) {
+          if (board[row][c] === number) {
+            return false;
+          }
+        }
+
+        /*
+       العمود
+    */
+
+        for (let r = 0; r < 9; r++) {
+          if (board[r][col] === number) {
+            return false;
+          }
+        }
+
+        /*
+       مربع 3×3
+    */
+
+        const startRow = Math.floor(row / 3) * 3;
+
+        const startCol = Math.floor(col / 3) * 3;
+
+        for (let r = startRow; r < startRow + 3; r++) {
+          for (let c = startCol; c < startCol + 3; c++) {
+            if (board[r][c] === number) {
+              return false;
+            }
+          }
+        }
+
+        return true;
+      }
+
+      /* =========================================
+   حل السودوكو
+========================================= */
+
+      function solveBoard(board) {
+        for (let row = 0; row < 9; row++) {
+          for (let col = 0; col < 9; col++) {
+            if (board[row][col] === 0) {
+              const nums = shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9]);
+
+              for (const number of nums) {
+                if (isSafe(board, row, col, number)) {
+                  board[row][col] = number;
+
+                  if (solveBoard(board)) {
+                    return true;
+                  }
+
+                  board[row][col] = 0;
+                }
+              }
+
+              return false;
+            }
+          }
+        }
+
+        return true;
+      }
+
+      /* =========================================
+   إنشاء لغز
+========================================= */
+
+      function generatePuzzle() {
+        solution = emptyBoard();
+
+        solveBoard(solution);
+
+        puzzle = copyBoard(solution);
+
+        /*
+       إزالة الأرقام
+       لصنع اللغز
+    */
+
+        let cellsToRemove = 45;
+
+        while (cellsToRemove > 0) {
+          const row = Math.floor(Math.random() * 9);
+
+          const col = Math.floor(Math.random() * 9);
+
+          if (puzzle[row][col] !== 0) {
+            puzzle[row][col] = 0;
+
+            cellsToRemove--;
+          }
+        }
+
+        currentBoard = copyBoard(puzzle);
+      }
+
+      /* =========================================
+   رسم اللوحة
+========================================= */
+
+      function drawBoard() {
+        sudoku.innerHTML = "";
+
+        for (let row = 0; row < 9; row++) {
+          for (let col = 0; col < 9; col++) {
+            const cell = document.createElement("div");
+
+            cell.className = "cell";
+
+            const value = currentBoard[row][col];
+
+            if (puzzle[row][col] !== 0) {
+              cell.classList.add("fixed");
+            }
+
+            if (
+              selectedCell &&
+              selectedCell.row === row &&
+              selectedCell.col === col
+            ) {
+              cell.classList.add("selected");
+            }
+
+            /*
+               تمييز الرقم نفسه
+            */
+
+            if (
+              selectedCell &&
+              value !== 0 &&
+              value === currentBoard[selectedCell.row][selectedCell.col]
+            ) {
+              cell.classList.add("same-number");
+            }
+
+            if (value !== 0) {
+              cell.textContent = value;
+            }
+
+            cell.addEventListener("click", function () {
+              selectCell(row, col);
+            });
+
+            sudoku.appendChild(cell);
+          }
+        }
+      }
+
+      /* =========================================
+   اختيار الخانة
+========================================= */
+
+      function selectCell(row, col) {
+        if (gameFinished) {
+          return;
+        }
+
+        selectedCell = {
+          row: row,
+
+          col: col,
+        };
+
+        drawBoard();
+      }
+
+      /* =========================================
+   إنشاء أزرار الأرقام
+========================================= */
+
+      function createNumberButtons() {
+        numbers.innerHTML = "";
+
+        for (let number = 1; number <= 9; number++) {
+          const button = document.createElement("button");
+
+          button.className = "number-btn";
+
+          button.textContent = number;
+
+          button.addEventListener("click", function () {
+            enterNumber(number);
+          });
+
+          numbers.appendChild(button);
+        }
+      }
+
+      /* =========================================
+   إدخال رقم
+========================================= */
+
+      function enterNumber(number) {
+        if (!selectedCell || gameFinished) {
+          return;
+        }
+
+        const row = selectedCell.row;
+
+        const col = selectedCell.col;
+
+        /*
+       لا يمكن تغيير الرقم الأصلي
+    */
+
+        if (puzzle[row][col] !== 0) {
+          return;
+        }
+
+        /*
+       إذا كان الرقم صحيحًا
+    */
+
+        if (solution[row][col] === number) {
+          currentBoard[row][col] = number;
+
+          drawBoard();
+
+          checkWin();
+        } else {
+          mistakes++;
+
+          mistakesElement.textContent = mistakes + " / 3";
+
+          /*
+           ثلاث أخطاء = خسارة
+        */
+
+          if (mistakes >= 3) {
+            finishGame(false);
+          }
+        }
+      }
+
+      /* =========================================
+   مسح الخانة
+========================================= */
+
+      function clearCell() {
+        if (!selectedCell || gameFinished) {
+          return;
+        }
+
+        const row = selectedCell.row;
+
+        const col = selectedCell.col;
+
+        if (puzzle[row][col] === 0) {
+          currentBoard[row][col] = 0;
+        }
+
+        drawBoard();
+      }
+
+      /* =========================================
+   المساعدة
+========================================= */
+
+      function giveHint() {
+        if (gameFinished) {
+          return;
+        }
+
+        /*
+       البحث عن خانة فارغة
+    */
+
+        const emptyCells = [];
+
+        for (let row = 0; row < 9; row++) {
+          for (let col = 0; col < 9; col++) {
+            if (currentBoard[row][col] === 0) {
+              emptyCells.push({
+                row: row,
+
+                col: col,
+              });
+            }
+          }
+        }
+
+        if (emptyCells.length === 0) {
+          return;
+        }
+
+        const randomCell =
+          emptyCells[Math.floor(Math.random() * emptyCells.length)];
+
+        currentBoard[randomCell.row][randomCell.col] =
+          solution[randomCell.row][randomCell.col];
+
+        selectedCell = randomCell;
+
+        drawBoard();
+
+        checkWin();
+      }
+
+      /* =========================================
+   فحص الفوز
+========================================= */
+
+      function checkWin() {
+        for (let row = 0; row < 9; row++) {
+          for (let col = 0; col < 9; col++) {
+            if (currentBoard[row][col] === 0) {
+              return;
+            }
+
+            if (currentBoard[row][col] !== solution[row][col]) {
+              return;
+            }
+          }
+        }
+
+        finishGame(true);
+      }
+
+      /* =========================================
+   نهاية اللعبة
+========================================= */
+
+      function finishGame(win) {
+        gameFinished = true;
+
+        clearInterval(timerInterval);
+
+        message.style.display = "block";
+
+        if (win) {
+          messageTitle.textContent = "🎉 مبروك!";
+
+          messageText.textContent =
+            "لقد أكملت السودوكو في " + formatTime(seconds) + " 🏆";
+        } else {
+          messageTitle.textContent = "❌ انتهت اللعبة";
+
+          messageText.textContent = "لقد ارتكبت 3 أخطاء. حاول مرة أخرى.";
+        }
+      }
+
+      /* =========================================
+   الوقت
+========================================= */
+
+      function formatTime(totalSeconds) {
+        const minutes = Math.floor(totalSeconds / 60);
+
+        const secs = totalSeconds % 60;
+
+        return (
+          String(minutes).padStart(2, "0") + ":" + String(secs).padStart(2, "0")
+        );
+      }
+
+      /* =========================================
+   تشغيل المؤقت
+========================================= */
+
+      function startTimer() {
+        clearInterval(timerInterval);
+
+        timerInterval = setInterval(function () {
+          if (gameFinished) {
+            return;
+          }
+
+          seconds++;
+
+          timerElement.textContent = formatTime(seconds);
+        }, 1000);
+      }
+
+      /* =========================================
+   بدء لعبة جديدة
+========================================= */
+
+      function newGame() {
+        clearInterval(timerInterval);
+
+        seconds = 0;
+
+        mistakes = 0;
+
+        selectedCell = null;
+
+        gameFinished = false;
+
+        timerElement.textContent = "00:00";
+
+        mistakesElement.textContent = "0 / 3";
+
+        message.style.display = "none";
+
+        generatePuzzle();
+
+        createNumberButtons();
+
+        drawBoard();
+
+        startTimer();
+      }
+
+      /* =========================================
+   الأزرار
+========================================= */
+
+      newGameButton.addEventListener("click", function () {
+        newGame();
+      });
+
+      hintButton.addEventListener("click", function () {
+        giveHint();
+      });
+
+      clearButton.addEventListener("click", function () {
+        clearCell();
+      });
+
+      /* =========================================
+   لوحة المفاتيح
+========================================= */
+
+      document.addEventListener("keydown", function (event) {
+        if (gameFinished || !selectedCell) {
+          return;
+        }
+
+        /*
+           الأرقام
+        */
+
+        if (event.key >= "1" && event.key <= "9") {
+          enterNumber(Number(event.key));
+        }
+
+        /*
+           Delete / Backspace
+        */
+
+        if (event.key === "Delete" || event.key === "Backspace") {
+          clearCell();
+        }
+      });
+
+      /* =========================================
+   تشغيل اللعبة
+========================================= */
+
+      newGame();
+    </script>
+  </body>
+</html>
