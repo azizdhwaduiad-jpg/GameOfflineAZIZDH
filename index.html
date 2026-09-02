@@ -448,6 +448,74 @@
         margin: 0;
       }
 
+
+      /* RATING */
+      .rating-section {
+        margin: 10px 0 50px;
+        padding: 35px 20px;
+        text-align: center;
+        background: rgba(30, 41, 59, 0.75);
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
+      }
+
+      .rating-section h2 {
+        margin: 0 0 10px;
+        color: white;
+        font-size: 28px;
+      }
+
+      .rating-section > p {
+        margin: 0 0 18px;
+        color: var(--muted);
+      }
+
+      .current-rating {
+        display: inline-block;
+        margin: 18px 0;
+        padding: 12px 20px;
+        border-radius: 12px;
+        background: rgba(250, 204, 21, 0.10);
+        border: 1px solid rgba(250, 204, 21, 0.25);
+        color: #facc15;
+        font-size: 16px;
+        font-weight: bold;
+      }
+
+      .current-rating strong {
+        color: white;
+        font-size: 18px;
+      }
+
+      .stars {
+        display: flex;
+        justify-content: center;
+        gap: 8px;
+        direction: ltr;
+      }
+
+      .star {
+        border: 0;
+        background: transparent;
+        color: #64748b;
+        font-size: 38px;
+        cursor: pointer;
+        transition: 0.2s ease;
+      }
+
+      .star:hover,
+      .star.active {
+        color: #facc15;
+        transform: scale(1.15);
+      }
+
+      .rating-result {
+        margin-top: 12px;
+        color: #cbd5e1;
+        font-weight: bold;
+      }
+
       /* MOBILE */
 
       @media (max-width: 700px) {
@@ -517,6 +585,19 @@
         }
       }
 
+
+        .rating-section {
+          padding: 28px 15px;
+        }
+
+        .rating-section h2 {
+          font-size: 24px;
+        }
+
+        .star {
+          font-size: 32px;
+        }
+
       @media (max-width: 420px) {
         .games-container {
           grid-template-columns: 1fr;
@@ -539,6 +620,7 @@
         <a href="#">الرئيسية</a>
         <a href="#games">الألعاب</a>
         <a href="#about">حول الموقع</a>
+        <a href="#rating">⭐ التقييم</a>
       </nav>
     </header>
 
@@ -824,6 +906,29 @@
           </div>
         </div>
       </section>
+
+      <!-- ================= RATING ================= -->
+
+      <section class="rating-section" id="rating">
+        <h2>⭐ قيّم موقعنا</h2>
+
+        <p>ما رأيك في موقع Offline Games؟ اختر عدد النجوم.</p>
+
+        <div class="stars" aria-label="تقييم الموقع من نجمة إلى خمس نجوم">
+          <button class="star" type="button" data-rating="1" aria-label="نجمة واحدة">★</button>
+          <button class="star" type="button" data-rating="2" aria-label="نجمتان">★</button>
+          <button class="star" type="button" data-rating="3" aria-label="ثلاث نجوم">★</button>
+          <button class="star" type="button" data-rating="4" aria-label="أربع نجوم">★</button>
+          <button class="star" type="button" data-rating="5" aria-label="خمس نجوم">★</button>
+        </div>
+
+        <div class="rating-result" id="ratingResult"></div>
+
+        <div class="current-rating">
+          ⭐ لقد وصل تقييم هذا الموقع إلى <strong>4 نجوم</strong> ⭐
+        </div>
+      </section>
+
     </main>
 
     <!-- ================= FOOTER ================= -->
@@ -831,6 +936,47 @@
     <footer id="about">
       <p>© 2026 Offline Games - جميع الحقوق محفوظة</p>
     </footer>
+
+
+    <!-- ================= RATING SCRIPT ================= -->
+    <script>
+      const stars = document.querySelectorAll(".star");
+      const ratingResult = document.getElementById("ratingResult");
+
+      let savedRating = Number(localStorage.getItem("siteRating")) || 0;
+
+      function showRating(rating) {
+        stars.forEach(function (star) {
+          const value = Number(star.dataset.rating);
+
+          if (value <= rating) {
+            star.classList.add("active");
+          } else {
+            star.classList.remove("active");
+          }
+        });
+
+        if (rating > 0) {
+          ratingResult.textContent =
+            "شكراً لك! قيّمت الموقع بـ " + rating + " / 5 ⭐";
+        }
+      }
+
+      stars.forEach(function (star) {
+        star.addEventListener("click", function () {
+          const rating = Number(this.dataset.rating);
+
+          localStorage.setItem("siteRating", rating);
+          savedRating = rating;
+
+          showRating(rating);
+        });
+      });
+
+      if (savedRating > 0) {
+        showRating(savedRating);
+      }
+    </script>
 
     <!-- ================= SEARCH SCRIPT ================= -->
 
